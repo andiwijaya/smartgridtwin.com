@@ -2,7 +2,7 @@
 
 SmartGridTwin.com hosts a 3D grid simulator at `/play/` and its illustrated guide at `/tutorial/`. The original EV and battery microgrid simulator is available at `/microgrid/`. Existing microgrid checkpoints are stored per browser origin and can be reopened at the new route.
 
-`/solar-lab/` is a separate 24-hour residential off-grid mission with a fixed solar and battery system and direct TV load control. See [the Solar Lab checklist](SOLAR_LAB_CHECKLIST.md) for scope and phased development.
+`/solar-lab/` is a separate 24-hour residential off-grid mission with a fixed solar and battery system and direct TV load control. Its illustrated guide is at `/solar-lab/tutorial/`. See [the Solar Lab checklist](SOLAR_LAB_CHECKLIST.md) for scope and phased development.
 
 ## Build and deploy
 

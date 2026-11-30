@@ -20,9 +20,9 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-await Promise.all(['play', 'microgrid', 'solar-lab', 'tutorial/images'].map(
-  directory => mkdir(join(dist, directory), {recursive: true}),
-));
+for (const directory of ['play', 'microgrid', 'solar-lab/tutorial/images', 'tutorial/images']) {
+  await mkdir(join(dist, directory), {recursive: true});
+}
 
 const staticFiles = [
   'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
@@ -32,21 +32,29 @@ const staticFiles = [
   'tutorial/tutorial.css', 'tutorial/tutorial.js',
   ...['bangun', 'distribusi', 'hp', 'pemulihan', 'peta', 'servis', 'tawaran', 'upgrade', 'wilayah']
     .map(name => 'tutorial/images/' + name + '.webp'),
+  ...['mulai', 'meter', 'peringatan', 'hemat', 'hasil']
+    .map(name => 'solar-lab/tutorial/images/' + name + '.webp'),
 ];
 await Promise.all(staticFiles.map(file => copyFile(join(root, file), join(dist, file))));
 await copyFile(join(root, 'play/pilot.css'), join(dist, 'microgrid/pilot.css'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'microgrid/three-license.txt'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'solar-lab/three-license.txt'));
 
-let tutorial = await readFile(join(root, 'tutorial/index.html'), 'utf8');
+const tutorialAssets = new Map();
 for (const asset of ['tutorial.css', 'tutorial.js']) {
   const bytes = await readFile(join(root, 'tutorial', asset));
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
   const filename = asset.replace('.', '-' + hash + '.');
   await writeFile(join(dist, 'tutorial', filename), bytes);
-  tutorial = tutorial.replace('"' + asset + '"', '"' + filename + '"');
+  tutorialAssets.set(asset, filename);
 }
-await writeFile(join(dist, 'tutorial/index.html'), tutorial);
+for (const [route, prefix] of [['tutorial', ''], ['solar-lab/tutorial', '../../tutorial/']]) {
+  let tutorial = await readFile(join(root, route, 'index.html'), 'utf8');
+  for (const [asset, filename] of tutorialAssets) {
+    tutorial = tutorial.replace('"' + prefix + asset + '"', '"' + prefix + filename + '"');
+  }
+  await writeFile(join(dist, route, 'index.html'), tutorial);
+}
 
 const labStyle = await readFile(join(root, 'solar-lab/lab.css'));
 const labStyleName = 'lab-' + createHash('sha256').update(labStyle).digest('hex').slice(0, 12) + '.css';

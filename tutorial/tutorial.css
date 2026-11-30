@@ -86,6 +86,8 @@ h3 { margin: 0 0 7px; font-size: 1.13rem; letter-spacing: -.025em; }
 .shot figcaption { padding: 9px 12px; font-size: .82rem; line-height: 1.42; color: var(--muted); border-top: 1px solid var(--line); }
 .phone-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 270px); align-items: center; gap: 23px; padding: 16px; background: #eaf1e6; border: 1px solid var(--line); border-radius: 10px; }
 .phone-example .shot, .phone-example p { margin: 0; }
+.phone-example p + p, .chapters .phone-example + p { margin-top: 12px; }
+.phone-example .steps { margin-bottom: 0; }
 
 table { width: 100%; border-collapse: collapse; table-layout: fixed; color: var(--muted); background: var(--surface); font-size: .86rem; }
 caption { text-align: left; padding-bottom: 6px; color: #253f34; font-weight: 750; }

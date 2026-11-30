@@ -102,7 +102,7 @@ function updateSearch() {
 
   searchStatus.textContent = matches.length
     ? matches.length + " bab ditemukan."
-    : "Tidak ada hasil. Coba kata lain, seperti kamera atau pompa.";
+    : "Tidak ada hasil. Coba kata lain.";
 
   const pattern = new RegExp(terms.sort((a, b) => b.length - a.length).join("|"), "gu");
   for (const chapter of matches) {
@@ -131,6 +131,17 @@ const shareUrl = document.querySelector("#share-url");
 const copyShareLink = document.querySelector("#copy-share-link");
 const shareStatus = document.querySelector("#share-status");
 shareUrl.value = document.querySelector('link[rel="canonical"]').href;
+const nativeShare = document.querySelector("#share-native");
+if (nativeShare && typeof navigator.share === "function") {
+  nativeShare.hidden = false;
+  nativeShare.addEventListener("click", async () => {
+    try {
+      await navigator.share({ title: document.title, url: shareUrl.value });
+    } catch (error) {
+      if (error.name !== "AbortError") shareStatus.textContent = "Gunakan Salin tautan untuk membagikan panduan.";
+    }
+  });
+}
 copyShareLink.hidden = false;
 copyShareLink.addEventListener("click", async () => {
   try {

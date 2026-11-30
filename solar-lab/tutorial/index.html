@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>Tutorial Solar Lab · Misi Rumah Off-grid | SmartGridTwin</title>
+  <meta name="description" content="Panduan bergambar Solar Lab dari memulai misi, membaca meter, dan mengatur TV sampai membandingkan hasil pasokan kulkas selama 24 jam.">
+  <link rel="canonical" href="https://smartgridtwin.com/solar-lab/tutorial/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Tutorial Solar Lab · SmartGridTwin">
+  <meta property="og:description" content="Ikuti misi rumah off-grid dari pukul 06.00 sampai pagi berikutnya dan pelajari cara menjaga kulkas tetap menyala.">
+  <meta property="og:url" content="https://smartgridtwin.com/solar-lab/tutorial/">
+  <meta property="og:image" content="https://smartgridtwin.com/solar-lab/tutorial/images/mulai.webp">
+  <meta property="og:image:alt" content="Layar awal Solar Lab dengan diorama rumah, baterai 55%, dan tombol Mulai misi.">
+  <link rel="stylesheet" href="../../tutorial/tutorial.css">
+</head>
+<body>
+  <a class="skip-link" href="#mulai">Lewati ke panduan</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../" aria-label="Beranda SmartGridTwin">
+        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>SmartGrid<span class="brand-twin">Twin</span></span>
+      </a>
+      <nav aria-label="Navigasi tutorial">
+        <a class="primary-link" href="../">Buka Solar Lab <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <h1>Tutorial Solar Lab</h1>
+      <p class="intro-summary">Jaga kulkas tetap menyala selama 24 jam simulasi. Ikuti contoh misi ini untuk melihat kapan panel mengisi baterai, kapan TV perlu dimatikan, dan bagaimana membaca hasilnya.</p>
+      <div class="tutorial-tools">
+        <form id="tutorial-search" role="search" hidden>
+          <label for="search-query">Cari di tutorial</label>
+          <div class="search-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="search-query" type="search" placeholder="Misalnya daya, peringatan, atau hasil" maxlength="100" autocomplete="off" enterkeyhint="search">
+          </div>
+          <div id="search-results" class="search-results" hidden>
+            <p id="search-status" role="status"></p>
+            <ul id="search-matches"></ul>
+          </div>
+        </form>
+        <details class="tutorial-share">
+          <summary>Bagikan tutorial</summary>
+          <div class="share-panel">
+            <label for="share-url">Tautan publik</label>
+            <input id="share-url" type="url" value="https://smartgridtwin.com/solar-lab/tutorial/" readonly>
+            <button type="button" id="share-native" hidden>Bagikan ke aplikasi</button>
+            <button type="button" id="copy-share-link" hidden>Salin tautan</button>
+            <p id="share-status" role="status"></p>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div class="guide">
+      <nav class="contents" aria-label="Daftar isi">
+        <p>Daftar isi</p>
+        <ol>
+          <li><a href="#mulai">Mulai misi</a></li>
+          <li><a href="#meter">Baca indikator dan meter</a></li>
+          <li><a href="#peringatan">Tanggapi peringatan baterai</a></li>
+          <li><a href="#hemat">Kurangi beban TV</a></li>
+          <li><a href="#hasil">Baca hasil dan ulangi</a></li>
+        </ol>
+      </nav>
+
+      <article class="chapters" aria-label="Langkah-langkah tutorial Solar Lab">
+        <section id="mulai" aria-labelledby="judul-mulai">
+          <h2 id="judul-mulai">1. Mulai misi</h2>
+          <p>Buka <strong>Solar Lab</strong> dan tekan <strong>Mulai misi</strong> di panel <strong>Kontrol misi</strong>. Rumah sudah terhubung ke panel surya, pengontrol MPPT, baterai, dan inverter. Pada pukul 06.00 hari pertama, baterai terisi 55%, kulkas dan TV menyala, dan keduanya meminta total 160 W.</p>
+          <p>Waktu maju sampai pukul 06.00 keesokan hari dalam sekitar empat menit. Tekan <strong>Jeda</strong> untuk menghentikan waktu dan <strong>Lanjutkan</strong> saat siap. Di HP, panel kontrol berada di atas diorama. Jika membuka tutorial dari panel kontrol, panduan terbuka di tab baru dan misi dijeda saat kamu berpindah tab.</p>
+          <p class="image-tip">Ketuk screenshot untuk memperbesar. Pilih <strong>Ukuran asli</strong> untuk melihat detail tombol.</p>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot awal misi"><img src="images/mulai.webp" width="1264" height="818" decoding="async" alt="Layar awal Solar Lab pada 06.00, dengan baterai 55%, daya beban 160 W, diorama rumah, dan tombol Mulai misi di panel kanan."></button>
+            <figcaption>Posisi awal setiap misi. Tombol TV tersedia setelah misi dimulai.</figcaption>
+          </figure>
+        </section>
+
+        <section id="meter" aria-labelledby="judul-meter">
+          <h2 id="judul-meter">2. Baca indikator dan meter</h2>
+          <ul class="steps">
+            <li><strong>Daya panel</strong> menunjukkan berapa watt yang sedang disalurkan panel surya. <strong>Daya beban</strong> menunjukkan daya yang diminta perangkat. Saat panel menghasilkan daya lebih sedikit daripada kebutuhan sistem, baterai membantu memasok selisihnya.</li>
+            <li><strong>Sisa baterai</strong> menunjukkan persentase energi yang tersimpan. Status di bawahnya menunjukkan apakah baterai sedang mengisi, memasok daya, atau tidak mengalir. Lihat <strong>Riwayat baterai</strong> untuk mengikuti perubahan sepanjang hari.</li>
+            <li><strong>Kulkas</strong> menunjukkan status <strong>Menyala</strong> atau <strong>Padam</strong>. Kulkas harus mendapat listrik sepanjang misi.</li>
+          </ul>
+          <p>Ketuk perangkat di diorama atau pilih namanya di bawah gambar. <strong>Meter komponen</strong> menampilkan spesifikasi serta angka volt (V), ampere (A), watt (W), dan watt-jam (Wh). W menunjukkan daya saat ini, sedangkan Wh menunjukkan energi yang tersimpan di baterai atau yang dihitung selama misi untuk perangkat lain.</p>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot meter baterai"><img src="images/meter.webp" width="1264" height="962" decoding="async" loading="lazy" alt="Meter baterai menampilkan tegangan nominal 25,6 V DC, arus, daya, energi tersimpan, dan grafik pengisian sepanjang misi."></button>
+            <figcaption>Menjelang malam, baterai mulai memasok daya. Grafik menunjukkan baterai sempat penuh saat produksi panel lebih tinggi.</figcaption>
+          </figure>
+        </section>
+
+        <section id="peringatan" aria-labelledby="judul-peringatan">
+          <h2 id="judul-peringatan">3. Tanggapi peringatan baterai</h2>
+          <div class="phone-example">
+            <div>
+              <p>Setelah matahari terbenam, panel berhenti memasok daya. Jika TV tetap menyala, <strong>Kontrol misi</strong> memperingatkan bahwa baterai diperkirakan mencapai batas minimum. Pesan menyebutkan perkiraan jam kulkas akan padam. Pada contoh ini, perkiraannya pukul <strong>03.47</strong>.</p>
+              <p>Tekan <strong>Jeda</strong> agar waktu berhenti saat kamu membaca peringatan. Jika pesan berada di luar layar, tombol <strong>Lihat peringatan baterai</strong> membawamu kembali ke panel misi.</p>
+            </div>
+            <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot peringatan baterai di HP"><img src="images/peringatan.webp" width="374" height="638" decoding="async" loading="lazy" alt="Panel misi pada HP menampilkan status Dijeda, TV masih menyala, dan peringatan bahwa kulkas diperkirakan padam pukul 03.47."></button>
+              <figcaption>Peringatan muncul beberapa jam simulasi sebelum perkiraan padam.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="hemat" aria-labelledby="judul-hemat">
+          <h2 id="judul-hemat">4. Kurangi beban TV</h2>
+          <div class="phone-example">
+            <div>
+              <p>Tekan <strong>Matikan TV</strong> saat misi masih dijeda. Daya beban langsung turun dari <strong>160 W ke 70 W</strong> karena hanya kulkas yang meminta listrik. Jika tindakanmu cukup awal, muncul pesan <strong>Kulkas diperkirakan bertahan</strong>.</p>
+              <p>Tekan <strong>Lanjutkan</strong> dan biarkan misi berjalan sampai pagi. Tombol <strong>Nyalakan TV</strong> bisa mengaktifkannya kembali. Jika kulkas sempat padam, misi terus berjalan dan mencatat durasi padam sampai pukul 06.00.</p>
+            </div>
+            <figure class="shot">
+              <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot setelah mematikan TV"><img src="images/hemat.webp" width="374" height="638" decoding="async" loading="lazy" alt="TV berstatus Dimatikan, beban menjadi 70 W, dan muncul pesan Kulkas diperkirakan bertahan."></button>
+              <figcaption>Pengaturan TV berubah saat waktu masih dijeda.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="hasil" aria-labelledby="judul-hasil">
+          <h2 id="judul-hasil">5. Baca hasil dan ulangi</h2>
+          <p>Pada pukul 06.00 hari kedua, panel <strong>Hasil misi</strong> membandingkan tindakanmu dengan skenario <strong>TV tetap menyala</strong>. Hasilnya <strong>Berhasil</strong> jika kulkas mendapat daya sepanjang misi dan <strong>Gagal</strong> jika sempat padam.</p>
+          <div class="phone-example">
+            <ul class="steps">
+              <li><strong>Kulkas pertama padam</strong> menunjukkan jam ketika kulkas pertama kali kehilangan daya. Jika pasokan bertahan sepanjang misi, tabel menampilkan <strong>Tidak padam</strong>.</li>
+              <li><strong>Total kulkas padam</strong> menjumlahkan semua waktu kulkas kehilangan daya. Angka <strong>0 menit</strong> berarti pasokannya bertahan sepanjang misi.</li>
+              <li><strong>Sisa baterai</strong> menunjukkan cadangan pada pukul 06.00. Skenario pembanding mencapai batas pelepasan 10%. Pada batas ini, baterai berhenti memasok daya.</li>
+            </ul>
+            <figure class="shot">
+              <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot perbandingan hasil misi"><img src="images/hasil.webp" width="390" height="390" decoding="async" loading="lazy" alt="Tabel hasil berhasil. Percobaan pemain mencatat kulkas tidak padam, durasi padam 0 menit, dan sisa baterai 11 persen. Pembanding mencatat padam mulai 03.47 selama 2 jam 13 menit dengan sisa baterai 10 persen."></button>
+              <figcaption>Contoh hasil saat TV dimatikan pukul 01.50.</figcaption>
+            </figure>
+          </div>
+          <p>Pilih <strong>Coba lagi</strong> setelah melihat hasil atau <strong>Ulang misi</strong> dari panel kontrol saat ingin mulai lagi. Perangkat, cuaca, dan kondisi awal selalu sama, jadi kamu bisa mencoba mematikan TV pada waktu yang berbeda dan membandingkan hasilnya.</p>
+        </section>
+
+        <div class="closing">
+          <a class="primary-link" href="../">Buka Solar Lab <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </main>
+  <dialog id="screenshot-viewer" aria-labelledby="screenshot-title">
+    <div class="viewer-header">
+      <h2 id="screenshot-title"></h2>
+      <button id="screenshot-size" type="button" aria-pressed="false">Ukuran asli</button>
+      <form method="dialog"><button type="submit" autofocus>Tutup</button></form>
+    </div>
+    <div class="viewer-scroll" tabindex="0" aria-label="Area screenshot yang dapat digeser">
+      <img id="screenshot-image" alt="">
+    </div>
+  </dialog>
+  <script src="../../tutorial/tutorial.js" defer></script>
+</body>
+</html>
