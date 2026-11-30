@@ -119,18 +119,21 @@ h1 {
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px 15px; flex-wrap: wrap; margin-bottom: 13px; }
 .section-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.54rem); letter-spacing: -.053em; line-height: 1.08; }
 .section-heading p { margin: 0; color: #425e4f; font-size: .88rem; }
-.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 25px); }
+.lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 25px); }
 .lab-card { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--card-border); border-radius: 13px; background: var(--card-background); }
 .lab-card.solar { --card-border: #d9d2ab; --card-background: #fbf7e9; --action: #365536; --guide: #354e36; --art: #9db69c; }
 .lab-card.wind { --card-border: #bfced4; --card-background: #f0f6f5; --action: #215366; --guide: #214d5f; --art: #36748e; }
+.lab-card.hydro { --card-border: #bccfc0; --card-background: #f0f6ec; --action: #1d5d4c; --art: #71978a; }
 .lab-preview { aspect-ratio: 1.84; overflow: hidden; background: var(--art); }
 .lab-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lab-card.hydro .lab-preview img { transform: scale(1.03); }
 .lab-copy { display: flex; flex-direction: column; flex: 1; padding: clamp(13px, 2.1vw, 23px); }
 .lab-copy h3 { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.1; letter-spacing: -.048em; }
 .lab-copy p { max-width: 43ch; margin: 6px 0 12px; color: #3c544a; font-size: .91rem; line-height: 1.45; }
 .lab-copy .promo-actions { margin-top: auto; }
 .lab-card .play-link:hover { background: #456640; }
 .lab-card.wind .play-link:hover { background: #326779; }
+.lab-card.hydro .play-link:hover { background: #24745e; }
 
 @media (max-width: 700px) {
   .promo {

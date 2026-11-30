@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d35">
+  <title>Micro Hydro Lab · Simulasi PLTMH Desa Tepi Sungai | SmartGridTwin</title>
+  <meta name="description" content="Atur pintu air PLTMH di Micro Hydro Lab. Penuhi kebutuhan listrik Desa Tepi Sungai sambil menjaga debit sungai minimal 18 L/s selama 24 jam.">
+  <link rel="canonical" href="https://smartgridtwin.com/micro-hydro-lab/">
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell site-inner">
+      <a class="brand" href="../" aria-label="Beranda SmartGridTwin">SmartGrid<span>Twin</span></a>
+      <a class="home-link" href="../#misi-energi">Misi energi <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <div>
+        <p class="lab-name">Micro Hydro Lab</p>
+        <h1>Desa Tepi Sungai</h1>
+        <p class="objective">Penuhi kebutuhan listrik desa dan jaga debit tersisa minimal <strong>18 L/s</strong> sampai pukul 06.00 besok.</p>
+      </div>
+      <div class="clock" aria-label="Waktu simulasi"><span id="day">Hari 1</span><time id="clock" datetime="06:00">06.00</time></div>
+    </header>
+
+    <div id="mission">
+      <dl class="indicators" aria-label="Indikator utama">
+        <div class="indicator" id="power-indicator">
+          <dt>Listrik desa</dt>
+          <dd class="reading"><span id="power">1,28</span><small id="demand"> / 1,10 kW</small></dd>
+          <dd class="metric-label">Daya tersedia / kebutuhan</dd>
+          <dd class="metric-status" id="power-status">Kebutuhan terpenuhi</dd>
+        </div>
+        <div class="indicator" id="river-indicator">
+          <dt>Debit tersisa</dt>
+          <dd class="reading"><span id="river">20</span><small> / 18 L/s</small></dd>
+          <dd class="metric-label">Debit di ruas alami / target</dd>
+          <dd class="metric-status" id="river-status">Target terpenuhi</dd>
+        </div>
+      </dl>
+
+      <div class="workspace">
+        <section class="card controls" id="controls" aria-labelledby="control-title">
+          <div class="card-heading"><h2 id="control-title">Pintu air</h2><span class="mode" id="mode">Siap mulai</span></div>
+          <progress id="progress" max="1440" value="0" aria-label="Waktu misi"></progress>
+          <p class="phase-note" id="phase-note">24 jam simulasi · sekitar 4 menit bermain. Simulasi dijeda setiap kali kondisi berubah.</p>
+          <div class="sr-only" id="phase-announcement" role="status"></div>
+          <dl class="gate-state">
+            <div><dt>Bukaan aktif</dt><dd id="active-gate">Sedang</dd></div>
+            <div id="next-gate-row" hidden><dt>Pilihan berikutnya</dt><dd id="next-gate">Sedang</dd></div>
+          </dl>
+
+          <fieldset>
+            <legend>Pilih bukaan <span>· Debit sasaran ke turbin</span></legend>
+            <div class="gate-options">
+              <label><input type="radio" name="gate" value="low"><span><strong>Rendah</strong><small>15 L/s</small></span></label>
+              <label><input type="radio" name="gate" value="medium" checked><span><strong>Sedang</strong><small>25 L/s</small></span></label>
+              <label><input type="radio" name="gate" value="high"><span><strong>Tinggi</strong><small>35 L/s</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="preview" id="preview" hidden>
+            <h3>Pratinjau</h3>
+            <dl>
+              <div><dt>Listrik desa</dt><dd id="preview-power"></dd></div>
+              <div><dt>Debit tersisa</dt><dd id="preview-river"></dd></div>
+            </dl>
+          </div>
+          <div class="warnings" id="warnings" role="status" aria-atomic="true">
+            <p id="river-warning" hidden></p>
+            <p id="power-warning" hidden></p>
+          </div>
+          <button class="primary mission-action" id="play" type="button">Mulai misi</button>
+          <dl class="recorded" aria-label="Durasi yang tercatat">
+            <div><dt>Kekurangan daya</dt><dd id="power-duration">0 menit</dd></div>
+            <div><dt>Debit di bawah target</dt><dd id="river-duration">0 menit</dd></div>
+          </dl>
+        </section>
+
+        <section class="card scene" aria-labelledby="scene-title">
+          <div class="card-heading scene-heading">
+            <h2 id="scene-title">Aliran air &amp; listrik</h2>
+            <button class="quiet" id="switch-view" type="button" hidden>Tampilan 2D</button>
+          </div>
+          <div class="stage" id="stage" data-renderer="fallback">
+            <canvas id="scene-canvas" aria-hidden="true"></canvas>
+            <div class="scene-labels" aria-hidden="true">
+              <span data-label="intake">Pintu air</span>
+              <span data-label="river">Debit tersisa</span>
+              <span data-label="plant">PLTMH</span>
+              <span data-label="village">Desa</span>
+            </div>
+            <div class="diagram" id="diagram">
+              <div class="source"><strong>Sungai hulu</strong><span id="diagram-inflow">45 L/s</span></div>
+              <div class="branch" aria-hidden="true"></div>
+              <div class="routes">
+                <div class="route river-route"><strong>Sungai alami</strong><span id="diagram-river">20 L/s</span><small>Debit tersisa di ruas pengukuran</small></div>
+                <div class="route plant-route"><strong>Pintu air → Pipa pesat</strong><span id="diagram-turbine">25 L/s</span><small>Turbin → Generator → Desa</small></div>
+              </div>
+              <div class="branch merge" aria-hidden="true"></div>
+              <div class="return">Air dari turbin kembali ke sungai</div>
+            </div>
+          </div>
+          <ul class="flow-key" aria-label="Jalur pada diorama">
+            <li><i class="key-river" aria-hidden="true"></i> Sungai alami</li>
+            <li><i class="key-plant" aria-hidden="true"></i> Pipa pesat → Turbin → Sungai</li>
+            <li><i class="key-power" aria-hidden="true"></i> Generator → Desa</li>
+          </ul>
+          <p class="scene-note">Debit tersisa diukur di sungai alami, sebelum air dari turbin bergabung kembali.</p>
+          <dl class="plant-info">
+            <div><dt>Debit sungai masuk</dt><dd id="inflow">45 L/s</dd></div>
+            <div><dt>Debit ke turbin</dt><dd id="turbine">25 L/s</dd></div>
+            <div><dt>Tinggi jatuh bersih</dt><dd>8 m</dd></div>
+            <div><dt>Efisiensi gabungan</dt><dd>65%</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    <section class="card results" id="hasil" aria-labelledby="result-title" hidden>
+      <div class="card-heading"><h2 id="result-title" tabindex="-1">Hasil misi</h2><strong id="outcome"></strong></div>
+      <p id="result-summary"></p>
+      <table class="comparison">
+        <caption class="sr-only">Perbandingan hasil misi</caption>
+        <thead><tr><th scope="col">Metrik</th><th scope="col">Percobaanmu</th><th scope="col">Bukaan tetap Sedang</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kekurangan listrik</th><td><span class="mobile-label" aria-hidden="true">Percobaanmu</span><strong id="your-power"></strong></td><td><span class="mobile-label" aria-hidden="true">Bukaan tetap Sedang</span><strong id="base-power"></strong></td></tr>
+          <tr><th scope="row">Debit di bawah 18 L/s</th><td><span class="mobile-label" aria-hidden="true">Percobaanmu</span><strong id="your-river"></strong></td><td><span class="mobile-label" aria-hidden="true">Bukaan tetap Sedang</span><strong id="base-river"></strong></td></tr>
+          <tr><th scope="row">Debit tersisa terendah</th><td><span class="mobile-label" aria-hidden="true">Percobaanmu</span><strong id="your-min"></strong></td><td><span class="mobile-label" aria-hidden="true">Bukaan tetap Sedang</span><strong id="base-min"></strong></td></tr>
+          <tr><th scope="row">Energi tak terpenuhi</th><td><span class="mobile-label" aria-hidden="true">Percobaanmu</span><strong id="your-energy"></strong></td><td><span class="mobile-label" aria-hidden="true">Bukaan tetap Sedang</span><strong id="base-energy"></strong></td></tr>
+        </tbody>
+      </table>
+      <p class="comparison-note">Keduanya memakai profil debit dan kebutuhan listrik desa yang sama.</p>
+      <div class="result-actions">
+        <button class="primary" id="retry" type="button">Coba lagi</button>
+        <button class="secondary" id="show-history" type="button">Lihat riwayat</button>
+      </div>
+    </section>
+
+    <details class="card history" id="history">
+      <summary>Riwayat misi</summary>
+      <p id="no-events">Perubahan kondisi, pilihan pintu, dan pelanggaran akan dicatat di sini.</p>
+      <ol id="events" aria-label="Kejadian misi"></ol>
+    </details>
+    <noscript><p>Aktifkan JavaScript untuk menjalankan misi Micro Hydro Lab.</p></noscript>
+  </main>
+
+  <aside class="quick-controls" id="quick-controls" aria-label="Pintasan misi" hidden>
+    <span id="quick-status"></span>
+    <button class="primary" id="review" type="button">Tinjau pintu air</button>
+  </aside>
+</body>
+</html>

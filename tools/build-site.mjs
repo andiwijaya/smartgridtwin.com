@@ -20,14 +20,14 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'tutorial/images']) {
+for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'micro-hydro-lab', 'tutorial/images']) {
   await mkdir(join(dist, directory), {recursive: true});
 }
 
 const staticFiles = [
   'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
   'smartgrid-hero.png', 'robots.txt', 'sitemap.xml',
-  'promo/solar-lab.webp', 'promo/wind-lab.webp',
+  'promo/solar-lab.webp', 'promo/wind-lab.webp', 'promo/micro-hydro-lab.webp',
   'play/index.html', 'play/game.css', 'play/game.mjs', 'play/scene.mjs',
   'play/simulation.mjs', 'play/world.mjs', 'play/territory-preview.webp',
   'tutorial/tutorial.css', 'tutorial/tutorial.js',
@@ -43,6 +43,7 @@ await copyFile(join(root, 'play/pilot.css'), join(dist, 'microgrid/pilot.css'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'microgrid/three-license.txt'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'solar-lab/three-license.txt'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'wind-lab/three-license.txt'));
+await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'micro-hydro-lab/three-license.txt'));
 
 const tutorialAssets = new Map();
 for (const asset of ['tutorial.css', 'tutorial.js']) {
@@ -60,7 +61,12 @@ for (const [route, prefix] of [['tutorial', ''], ['solar-lab/tutorial', '../../t
   await writeFile(join(dist, route, 'index.html'), tutorial);
 }
 
-for (const [route, entry] of [['microgrid', 'play/pilot.mjs'], ['solar-lab', 'solar-lab/lab.mjs'], ['wind-lab', 'wind-lab/lab.mjs']]) {
+for (const [route, entry] of [
+  ['microgrid', 'play/pilot.mjs'],
+  ['solar-lab', 'solar-lab/lab.mjs'],
+  ['wind-lab', 'wind-lab/lab.mjs'],
+  ['micro-hydro-lab', 'micro-hydro-lab/lab.mjs'],
+]) {
   const result = await build({
     absWorkingDir: root,
     entryPoints: [entry],
