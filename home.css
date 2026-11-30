@@ -60,6 +60,7 @@ h1 {
 }
 
 .promo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 18px; }
+.solar-actions { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .play-link {
   display: inline-flex;
   align-items: center;
