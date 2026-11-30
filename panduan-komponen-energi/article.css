@@ -77,4 +77,5 @@ figcaption span { color: #2e5a49; font-weight: 780; padding-right: .4em; }
   .contents a { padding-inline: 6px; }
   .comparison { font-size: .77rem; }
   .comparison th, .comparison td { padding: 6px; overflow-wrap: anywhere; }
+  .comparison th:first-child { width: 5.5em; white-space: nowrap; }
 }
