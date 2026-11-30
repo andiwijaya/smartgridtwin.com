@@ -130,7 +130,14 @@ h1 {
 .lab-copy { display: flex; flex-direction: column; flex: 1; padding: clamp(13px, 2.1vw, 23px); }
 .lab-copy h3 { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.1; letter-spacing: -.048em; }
 .lab-copy p { max-width: 43ch; margin: 6px 0 12px; color: #3c544a; font-size: .91rem; line-height: 1.45; }
-.lab-copy .promo-actions { margin-top: auto; }
+.lab-copy .promo-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+}
+.lab-copy .play-link { padding-inline: 8px; }
+.lab-copy .guide-link { justify-content: center; min-height: 45px; }
 .lab-card .play-link:hover { background: #456640; }
 .lab-card.wind .play-link:hover { background: #326779; }
 .lab-card.hydro .play-link:hover { background: #24745e; }
@@ -153,8 +160,4 @@ h1 {
   .header-inner { gap: 8px; }
   .brand { gap: 6px; font-size: 17px; }
   .brand svg { width: 27px; height: 27px; }
-  .lab-copy .promo-actions { column-gap: 10px; }
-  .lab-copy :is(.play-link, .guide-link) { font-size: .81rem; }
-  .lab-copy .play-link { padding-inline: 10px; }
-  .lab-copy .play-link span { display: none; }
 }
