@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>Tutorial Micro Hydro Lab · Desa Tepi Sungai | SmartGridTwin</title>
+  <meta name="description" content="Panduan bergambar Micro Hydro Lab. Mulai misi Desa Tepi Sungai, atur pintu air PLTMH, baca peringatan debit 18 L/s, dan bandingkan hasil misi.">
+  <link rel="canonical" href="https://smartgridtwin.com/micro-hydro-lab/tutorial/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Tutorial Micro Hydro Lab · Desa Tepi Sungai">
+  <meta property="og:description" content="Atur pintu air PLTMH untuk memenuhi kebutuhan listrik desa dan menjaga debit sungai sepanjang 24 jam simulasi.">
+  <meta property="og:url" content="https://smartgridtwin.com/micro-hydro-lab/tutorial/">
+  <meta property="og:image" content="https://smartgridtwin.com/micro-hydro-lab/tutorial/images/mulai.webp">
+  <meta property="og:image:alt" content="Layar awal Micro Hydro Lab dengan diorama PLTMH dan panel pintu air.">
+  <link rel="stylesheet" href="../../tutorial/tutorial.css">
+</head>
+<body>
+  <a class="skip-link" href="#mulai">Lewati ke panduan</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../" aria-label="Beranda SmartGridTwin">
+        <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>SmartGrid<span class="brand-twin">Twin</span></span>
+      </a>
+      <nav aria-label="Navigasi tutorial"><a class="primary-link" href="../" aria-label="Main Micro Hydro Lab">Main <span aria-hidden="true">→</span></a></nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <h1>Tutorial Micro Hydro Lab</h1>
+      <p class="intro-summary">Kamu mengoperasikan pembangkit listrik tenaga mikrohidro (PLTMH) di Desa Tepi Sungai. Penuhi kebutuhan listrik desa dan sisakan minimal <strong>18 L/s</strong> di sungai alami sampai pukul 06.00 besok.</p>
+      <div class="tutorial-tools">
+        <form id="tutorial-search" role="search" hidden>
+          <label for="search-query">Cari di tutorial</label>
+          <div class="search-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <input id="search-query" type="search" placeholder="Misalnya debit, pintu air, atau riwayat" maxlength="100" autocomplete="off" enterkeyhint="search">
+          </div>
+          <div id="search-results" class="search-results" hidden>
+            <p id="search-status" role="status"></p>
+            <ul id="search-matches"></ul>
+          </div>
+        </form>
+        <details class="tutorial-share">
+          <summary>Bagikan tutorial</summary>
+          <div class="share-panel">
+            <label for="share-url">Tautan publik</label>
+            <input id="share-url" type="url" value="https://smartgridtwin.com/micro-hydro-lab/tutorial/" readonly>
+            <button type="button" id="share-native" hidden>Bagikan ke aplikasi</button>
+            <button type="button" id="copy-share-link" hidden>Salin tautan</button>
+            <p id="share-status" role="status"></p>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div class="guide">
+      <nav class="contents" aria-label="Daftar isi">
+        <p>Daftar isi</p>
+        <ol>
+          <li><a href="#mulai">Mulai misi dan baca indikator</a></li>
+          <li><a href="#pintu-air">Atur bukaan pintu air</a></li>
+          <li><a href="#peringatan-debit">Baca peringatan debit dan daya</a></li>
+          <li><a href="#hp">Tinjau pintu air di HP</a></li>
+          <li><a href="#hasil">Baca hasil dan riwayat</a></li>
+        </ol>
+      </nav>
+
+      <article class="chapters" aria-label="Langkah-langkah tutorial Micro Hydro Lab">
+        <section id="mulai" aria-labelledby="judul-mulai">
+          <h2 id="judul-mulai">1. Mulai misi dan baca indikator</h2>
+          <p>Desa mulai pukul 06.00 dengan pintu air pada bukaan <strong>Sedang</strong>. Tekan <strong>Mulai misi</strong> untuk menjalankan 24 jam simulasi. Misi berlangsung sekitar empat menit di luar jeda.</p>
+          <ul class="steps">
+            <li><strong>Listrik desa</strong> membandingkan daya tersedia dengan kebutuhan. Angka <strong>1,28 / 1,10 kW</strong> berarti pembangkit punya cukup daya untuk desa.</li>
+            <li><strong>Debit tersisa</strong> membandingkan aliran di sungai alami dengan batas misi. Angka <strong>20 / 18 L/s</strong> berarti 20 liter per detik masih mengalir pada ruas yang dipantau.</li>
+          </ul>
+          <p>Pintu air membagi aliran dari hulu antara sungai alami dan pipa pesat menuju turbin. Titik <strong>Debit tersisa</strong> pada diorama berada di sungai alami, sebelum air dari turbin kembali bergabung. Pilih <strong>Tampilan 2D</strong> jika ingin melihat pembagian aliran sebagai diagram.</p>
+          <p class="image-tip">Ketuk screenshot untuk memperbesar. Pilih <strong>Ukuran asli</strong> untuk membaca detail.</p>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot layar awal misi"><img src="images/mulai.webp" width="1185" height="864" decoding="async" alt="Layar awal pukul 06.00 memperlihatkan daya 1,28 dari 1,10 kW, debit 20 dari 18 L/s, diorama PLTMH, dan tombol Mulai misi."></button>
+            <figcaption>Kedua target terpenuhi saat misi dimulai dengan bukaan Sedang.</figcaption>
+          </figure>
+        </section>
+
+        <section id="pintu-air" aria-labelledby="judul-pintu">
+          <h2 id="judul-pintu">2. Atur bukaan pintu air</h2>
+          <ol class="steps">
+            <li>Pilih <strong>Rendah</strong> (15 L/s), <strong>Sedang</strong> (25 L/s), atau <strong>Tinggi</strong> (35 L/s). Angka pada tombol adalah debit sasaran ke turbin. Bukaan lebih besar menghasilkan lebih banyak daya ketika air tersedia dan menyisakan lebih sedikit air di sungai alami.</li>
+            <li>Jam otomatis berhenti pada pukul <strong>10.00</strong>, <strong>15.00</strong>, dan <strong>20.00</strong> ketika kondisi berubah. Kamu juga bisa menekan <strong>Jeda</strong>. Memilih bukaan lain saat misi berjalan langsung menjeda misi.</li>
+            <li>Baca <strong>Bukaan aktif</strong>, <strong>Pilihan berikutnya</strong>, dan dua angka pada <strong>Pratinjau</strong>. Tekan <strong>Lanjutkan</strong> untuk menerapkan pilihan dan menjalankan jam kembali.</li>
+          </ol>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot pilihan bukaan Rendah"><img src="images/pintu-air.webp" width="1185" height="864" decoding="async" loading="lazy" alt="Jeda pukul 10.00. Bukaan aktif Sedang, pilihan berikutnya Rendah, daya 0,77 dari 0,70 kW, dan debit tersisa 21 dari 18 L/s."></button>
+            <figcaption>Setelah memilih Rendah pada pukul 10.00, pratinjau menunjukkan kedua target terpenuhi. Pilihan menunggu tombol Lanjutkan.</figcaption>
+          </figure>
+          <p>Kalau ingin mengikuti satu contoh lengkap, gunakan urutan berikut pada setiap jeda.</p>
+          <table>
+            <thead><tr><th scope="col">Jam simulasi</th><th scope="col">Bukaan</th><th scope="col">Debit tersisa</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">06.00–10.00</th><td>Sedang</td><td>20 L/s</td></tr>
+              <tr><th scope="row">10.00–15.00</th><td>Rendah</td><td>21 L/s</td></tr>
+              <tr><th scope="row">15.00–20.00</th><td>Tinggi</td><td>25 L/s</td></tr>
+              <tr><th scope="row">20.00–06.00</th><td>Sedang</td><td>22 L/s</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="peringatan-debit" aria-labelledby="judul-peringatan">
+          <h2 id="judul-peringatan">3. Baca peringatan debit dan daya</h2>
+          <p>Pukul 10.00, debit masuk turun dari 45 ke 36 L/s. Bukaan <strong>Sedang</strong> masih mengarahkan 25 L/s ke turbin sehingga aliran di sungai alami tinggal <strong>11 L/s</strong>. Panel memperingatkan bahwa angka itu di bawah target 18 L/s. Coba pilih <strong>Rendah</strong> untuk menyisakan 21 L/s sambil tetap memasok kebutuhan desa sebesar 0,70 kW.</p>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot peringatan debit"><img src="images/peringatan-debit.webp" width="1185" height="864" decoding="async" loading="lazy" alt="Pada pukul 10.00, pratinjau bukaan Sedang menunjukkan 11 dari 18 L/s. Peringatan debit berada tepat di atas tombol Lanjutkan. Durasi yang tercatat masih nol."></button>
+            <figcaption>Peringatan muncul saat jeda. Durasi debit di bawah target mulai tercatat setelah kamu melanjutkan dengan pilihan tersebut.</figcaption>
+          </figure>
+          <p>Baca juga peringatan <strong>kekurangan daya</strong>. Pukul 15.00, misalnya, bukaan Sedang menyisakan 35 L/s, tetapi 1,28 kW yang tersedia belum memenuhi kebutuhan desa sebesar 1,55 kW. Bukaan <strong>Tinggi</strong> menyediakan 1,79 kW dan menyisakan 25 L/s. Kedua durasi pelanggaran dihitung terpisah. Misi tetap berlangsung sampai pagi jika kamu meneruskan pilihan yang memicu peringatan.</p>
+        </section>
+
+        <section id="hp" aria-labelledby="judul-hp">
+          <h2 id="judul-hp">4. Tinjau pintu air di HP</h2>
+          <div class="phone-example">
+            <div>
+              <p>Panel <strong>Pintu air</strong> berada di atas diorama pada layar HP. Saat tombol misi berada di luar layar, tekan <strong>Tinjau pintu air</strong> pada bilah bawah untuk kembali ke panel dan melihat pratinjau.</p>
+              <p>Jika misi masih berjalan, pintasan akan menjedanya. Baca peringatan di atas <strong>Lanjutkan</strong>, lalu ubah bukaan jika diperlukan.</p>
+            </div>
+            <figure class="shot">
+              <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot pintasan di HP"><img src="images/hp.webp" width="375" height="567" decoding="async" loading="lazy" alt="Tampilan HP sedang melihat diorama. Bilah bawah menampilkan pukul 10.00, status Dijeda, dan tombol Tinjau pintu air."></button>
+              <figcaption>Pintasan saat misi dijeda dan panel pintu air di luar layar.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="hasil" aria-labelledby="judul-hasil">
+          <h2 id="judul-hasil">5. Baca hasil dan riwayat</h2>
+          <p>Pukul 06.00 hari kedua, <strong>Hasil misi</strong> menampilkan status <strong>Berhasil</strong> jika kebutuhan desa terpenuhi dan debit tersisa mencapai minimal 18 L/s sepanjang misi. Jika salah satu target terlewat, ringkasan menyebutkan target tersebut dan durasinya.</p>
+          <figure class="shot">
+            <button type="button" class="shot-link" aria-haspopup="dialog" aria-label="Perbesar screenshot hasil misi"><img src="images/hasil.webp" width="1280" height="850" decoding="async" loading="lazy" alt="Misi berhasil dengan nol menit kekurangan listrik dan nol menit debit rendah. Pembanding bukaan tetap Sedang mencatat lima jam untuk masing-masing pelanggaran."></button>
+            <figcaption>Contoh hasil dengan bukaan yang disesuaikan pada tiap jeda.</figcaption>
+          </figure>
+          <p>Bandingkan <strong>Percobaanmu</strong> dengan <strong>Bukaan tetap Sedang</strong>. Pembanding memakai kondisi sungai dan kebutuhan listrik yang sama. Bukaan tetap Sedang menghasilkan lima jam debit di bawah target, lima jam kekurangan listrik, debit terendah 11 L/s, dan kebutuhan yang tak terpenuhi sebesar 1,37 kWh.</p>
+          <p>Pilih <strong>Lihat riwayat</strong> untuk melihat kapan kondisi berubah, kapan bukaan diterapkan, dan kapan pelanggaran mulai atau berakhir. Tekan <strong>Coba lagi</strong> untuk kembali ke Hari 1 pukul 06.00 dengan bukaan Sedang.</p>
+        </section>
+        <div class="closing"><a class="primary-link" href="../">Main Micro Hydro Lab <span aria-hidden="true">→</span></a></div>
+      </article>
+    </div>
+  </main>
+
+  <dialog id="screenshot-viewer" aria-labelledby="screenshot-title">
+    <div class="viewer-header">
+      <h2 id="screenshot-title"></h2>
+      <button id="screenshot-size" type="button" aria-pressed="false">Ukuran asli</button>
+      <form method="dialog"><button type="submit" autofocus>Tutup</button></form>
+    </div>
+    <div class="viewer-scroll" tabindex="0" aria-label="Area screenshot yang dapat digeser"><img id="screenshot-image" alt=""></div>
+  </dialog>
+  <script src="../../tutorial/tutorial.js" defer></script>
+</body>
+</html>

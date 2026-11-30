@@ -20,7 +20,7 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'micro-hydro-lab', 'tutorial/images']) {
+for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'micro-hydro-lab/tutorial/images', 'tutorial/images']) {
   await mkdir(join(dist, directory), {recursive: true});
 }
 
@@ -37,6 +37,8 @@ const staticFiles = [
     .map(name => 'solar-lab/tutorial/images/' + name + '.webp'),
   ...['mulai', 'pompa', 'proteksi', 'hp', 'hasil']
     .map(name => 'wind-lab/tutorial/images/' + name + '.webp'),
+  ...['mulai', 'pintu-air', 'peringatan-debit', 'hp', 'hasil']
+    .map(name => 'micro-hydro-lab/tutorial/images/' + name + '.webp'),
 ];
 await Promise.all(staticFiles.map(file => copyFile(join(root, file), join(dist, file))));
 await copyFile(join(root, 'play/pilot.css'), join(dist, 'microgrid/pilot.css'));
@@ -53,7 +55,12 @@ for (const asset of ['tutorial.css', 'tutorial.js']) {
   await writeFile(join(dist, 'tutorial', filename), bytes);
   tutorialAssets.set(asset, filename);
 }
-for (const [route, prefix] of [['tutorial', ''], ['solar-lab/tutorial', '../../tutorial/'], ['wind-lab/tutorial', '../../tutorial/']]) {
+for (const [route, prefix] of [
+  ['tutorial', ''],
+  ['solar-lab/tutorial', '../../tutorial/'],
+  ['wind-lab/tutorial', '../../tutorial/'],
+  ['micro-hydro-lab/tutorial', '../../tutorial/'],
+]) {
   let tutorial = await readFile(join(root, route, 'index.html'), 'utf8');
   for (const [asset, filename] of tutorialAssets) {
     tutorial = tutorial.replace('"' + prefix + asset + '"', '"' + prefix + filename + '"');
