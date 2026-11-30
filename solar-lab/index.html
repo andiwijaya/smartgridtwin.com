@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142624">
+  <title>Solar Lab · Simulasi Rumah Off-grid 24 Jam | SmartGridTwin</title>
+  <meta name="description" content="Jaga kulkas tetap menyala selama 24 jam simulasi. Amati panel surya dan baterai lalu atur pemakaian TV di Solar Lab SmartGridTwin.">
+  <link rel="canonical" href="https://smartgridtwin.com/solar-lab/">
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="site-inner">
+      <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">⚡</span>SmartGrid<span>Twin</span></a>
+      <nav aria-label="Navigasi SmartGridTwin">
+        <a href="../">Beranda</a>
+        <a href="../play/">Simulasi kota</a>
+      </nav>
+    </div>
+  </header>
+  <main class="lab">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">Simulasi rumah off-grid</p>
+        <h1>Solar Lab</h1>
+        <p class="lead">Jaga kulkas tetap mendapat listrik sampai pukul 06.00 besok.</p>
+      </div>
+      <div class="clock" aria-label="Waktu simulasi">
+        <span id="mission-day">Hari 1</span>
+        <time id="mission-time">06.00</time>
+      </div>
+    </header>
+
+    <dl class="indicators" aria-label="Indikator utama">
+      <div><dt>Daya panel</dt><dd id="solar-power">–</dd></div>
+      <div><dt>Daya beban</dt><dd id="load-power">–</dd></div>
+      <div><dt>Sisa baterai</dt><dd id="battery-percent">–</dd><small id="battery-direction">Menyiapkan meter</small></div>
+      <div><dt>Kulkas</dt><dd id="fridge-state">–</dd></div>
+    </dl>
+
+    <div class="workspace">
+      <section class="controls card" aria-labelledby="mission-heading">
+        <div class="card-head">
+          <h2 id="mission-heading">Kontrol misi</h2>
+          <span id="mission-state">Siap mulai</span>
+        </div>
+        <p class="control-hint">Misi berjalan sekitar 4 menit. Matikan TV kapan saja untuk menghemat baterai.</p>
+        <progress id="mission-progress" value="0" max="288" aria-label="Progres misi"></progress>
+        <div class="control-row">
+          <button class="primary" id="run" type="button">Mulai misi</button>
+          <button class="secondary" id="restart" type="button" disabled>Ulang misi</button>
+        </div>
+        <div class="load-control">
+          <div><h3 id="tv-control-title">TV</h3><p id="tv-state">Menyala</p></div>
+          <button id="toggle-tv" class="secondary" type="button">Matikan TV</button>
+        </div>
+        <div id="warning" class="alert" role="status" hidden>
+          <strong id="warning-title" tabindex="-1"></strong>
+          <p id="warning-text"></p>
+        </div>
+      </section>
+
+      <section class="scene card" aria-labelledby="scene-heading">
+        <div class="card-head">
+          <h2 id="scene-heading">Rumah off-grid</h2>
+          <span id="scene-period">Pagi</span>
+        </div>
+        <div id="diorama" class="diorama" data-renderer="loading">
+          <canvas id="scene-canvas" aria-hidden="true"></canvas>
+          <div id="scene-labels" class="scene-labels" aria-hidden="true">
+            <span data-label="solar">Panel surya</span>
+            <span data-label="controller">MPPT</span>
+            <span data-label="battery">Baterai</span>
+            <span data-label="inverter">Inverter</span>
+            <span data-label="fridge">Kulkas</span>
+            <span data-label="tv">TV</span>
+          </div>
+          <div class="scene-fallback" id="scene-fallback">
+            <span>Panel surya</span><span>MPPT</span><span>Baterai</span><span>Inverter</span><span>Kulkas dan TV</span>
+          </div>
+        </div>
+        <div class="component-tabs" aria-label="Pilih komponen untuk melihat meter">
+          <button type="button" data-component="solar" aria-pressed="true">Panel surya</button>
+          <button type="button" data-component="controller" aria-pressed="false">MPPT</button>
+          <button type="button" data-component="battery" aria-pressed="false">Baterai</button>
+          <button type="button" data-component="inverter" aria-pressed="false">Inverter</button>
+          <button type="button" data-component="fridge" aria-pressed="false">Kulkas</button>
+          <button type="button" data-component="tv" aria-pressed="false">TV</button>
+        </div>
+      </section>
+
+      <section class="inspector card" id="meter" aria-labelledby="meter-heading">
+        <div class="card-head"><h2 id="meter-heading">Meter komponen</h2></div>
+        <h3 id="component-name">Panel surya</h3>
+        <p id="component-spec"></p>
+        <dl id="component-values" class="component-values"></dl>
+      </section>
+
+      <section class="history card" aria-labelledby="history-heading">
+        <div class="card-head"><h2 id="history-heading">Riwayat baterai</h2></div>
+        <canvas id="battery-chart" aria-label="Grafik sisa baterai selama misi"></canvas>
+      </section>
+    </div>
+
+    <section class="results card" id="hasil" aria-labelledby="result-heading" hidden>
+      <div class="card-head"><h2 id="result-heading" tabindex="-1">Hasil misi</h2><strong id="result-state"></strong></div>
+      <p id="result-description"></p>
+      <table>
+        <thead><tr><th scope="col">Hasil pukul 06.00</th><th scope="col">Percobaanmu</th><th scope="col">TV tetap menyala</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kulkas pertama padam</th><td id="player-first"></td><td id="baseline-first"></td></tr>
+          <tr><th scope="row">Total kulkas padam</th><td id="player-outage"></td><td id="baseline-outage"></td></tr>
+          <tr><th scope="row">Sisa baterai</th><td id="player-battery"></td><td id="baseline-battery"></td></tr>
+        </tbody>
+      </table>
+      <p class="result-note">Kedua skenario memakai perangkat, cuaca, dan isi awal baterai yang sama.</p>
+      <button class="primary" id="retry" type="button">Coba lagi</button>
+    </section>
+    <button id="warning-shortcut" class="warning-shortcut secondary" type="button" hidden>Lihat peringatan baterai</button>
+    <noscript><p>Aktifkan JavaScript untuk memainkan Solar Lab.</p></noscript>
+  </main>
+</body>
+</html>

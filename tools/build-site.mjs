@@ -20,7 +20,7 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-await Promise.all(['play', 'microgrid', 'tutorial/images'].map(
+await Promise.all(['play', 'microgrid', 'solar-lab', 'tutorial/images'].map(
   directory => mkdir(join(dist, directory), {recursive: true}),
 ));
 
@@ -36,6 +36,7 @@ const staticFiles = [
 await Promise.all(staticFiles.map(file => copyFile(join(root, file), join(dist, file))));
 await copyFile(join(root, 'play/pilot.css'), join(dist, 'microgrid/pilot.css'));
 await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'microgrid/three-license.txt'));
+await copyFile(join(root, 'node_modules/three/LICENSE'), join(dist, 'solar-lab/three-license.txt'));
 
 let tutorial = await readFile(join(root, 'tutorial/index.html'), 'utf8');
 for (const asset of ['tutorial.css', 'tutorial.js']) {
@@ -47,21 +48,29 @@ for (const asset of ['tutorial.css', 'tutorial.js']) {
 }
 await writeFile(join(dist, 'tutorial/index.html'), tutorial);
 
-const result = await build({
-  absWorkingDir: root,
-  entryPoints: ['play/pilot.mjs'],
-  outdir: 'dist/microgrid/assets',
-  entryNames: '[name]-[hash]',
-  chunkNames: '[name]-[hash]',
-  bundle: true,
-  splitting: true,
-  minify: true,
-  format: 'esm',
-  target: 'es2022',
-  metafile: true,
-});
-const bundle = Object.entries(result.metafile.outputs).find(([, info]) => info.entryPoint === 'play/pilot.mjs');
-if (!bundle) throw new Error('The SmartGridTwin game bundle is missing.');
-const template = await readFile(join(root, 'microgrid/index.html'), 'utf8');
-await writeFile(join(dist, 'microgrid/index.html'), template.replace('./pilot.mjs', './assets/' + basename(bundle[0])));
+const labStyle = await readFile(join(root, 'solar-lab/lab.css'));
+const labStyleName = 'lab-' + createHash('sha256').update(labStyle).digest('hex').slice(0, 12) + '.css';
+await writeFile(join(dist, 'solar-lab', labStyleName), labStyle);
+
+for (const [route, entry] of [['microgrid', 'play/pilot.mjs'], ['solar-lab', 'solar-lab/lab.mjs']]) {
+  const result = await build({
+    absWorkingDir: root,
+    entryPoints: [entry],
+    outdir: 'dist/' + route + '/assets',
+    entryNames: '[name]-[hash]',
+    chunkNames: '[name]-[hash]',
+    bundle: true,
+    splitting: true,
+    minify: true,
+    format: 'esm',
+    target: 'es2022',
+    metafile: true,
+  });
+  const bundle = Object.entries(result.metafile.outputs).find(([, info]) => info.entryPoint === entry);
+  if (!bundle) throw new Error('The ' + route + ' bundle is missing.');
+  let page = await readFile(join(root, route, 'index.html'), 'utf8');
+  page = page.replace('./' + basename(entry), './assets/' + basename(bundle[0]));
+  if (route === 'solar-lab') page = page.replace('./lab.css', './' + labStyleName);
+  await writeFile(join(dist, route, 'index.html'), page);
+}
 await writeFile(join(dist, 'release.json'), JSON.stringify({commit, engine}) + '\n');
