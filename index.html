@@ -4,54 +4,85 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8efe2">
-  <title>SmartGridTwin · Simulasi Jaringan Listrik 3D</title>
-  <meta name="description" content="Mainkan SmartGridTwin. Rawat pembangkit, salurkan listrik ke kota, dan kembangkan jaringanmu dalam simulasi 3D.">
+  <title>SmartGridTwin · Simulasi Listrik, Surya, dan Angin</title>
+  <meta name="description" content="Bangun jaringan listrik 3D di SmartGridTwin. Mainkan Solar Lab untuk menjaga kulkas tetap menyala dan Wind Lab untuk memasok pos pesisir serta mengisi tangki air.">
   <link rel="canonical" href="https://smartgridtwin.com/">
-  <meta property="og:title" content="SmartGridTwin · Simulasi Jaringan Listrik 3D">
-  <meta property="og:description" content="Mulai dari satu PLTA dan bangun jaringan listrikmu sendiri.">
+  <meta property="og:title" content="SmartGridTwin · Simulasi Listrik, Surya, dan Angin">
+  <meta property="og:description" content="Bangun jaringan listrik dari satu PLTA atau coba misi energi off-grid di Solar Lab dan Wind Lab.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://smartgridtwin.com/">
   <meta property="og:image" content="https://smartgridtwin.com/play/territory-preview.webp">
   <meta property="og:image:alt" content="Lembah Arunika di permainan SmartGridTwin">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23243f35'/%3E%3Cpath d='M13 34h12l7-16 6 25 6-9h8' fill='none' stroke='%23d5ea8d' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="home.css?v=3">
+  <link rel="stylesheet" href="home.css?v=4">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5KBEE6W3Y5"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-5KBEE6W3Y5');</script>
 </head>
 <body>
-  <main class="promo">
-    <div class="promo-copy">
-      <div class="brand">
+  <header class="home-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Beranda SmartGridTwin">
         <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
           <rect width="36" height="36" rx="9" fill="#294b3e"/>
           <path d="M8 18h5l3-7 4 14 3-7h5" fill="none" stroke="#d8eb98" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>SmartGrid<span class="brand-twin">Twin</span></span>
-      </div>
-      <p class="eyebrow">Simulasi jaringan listrik 3D</p>
-      <h1>Bangun jaringan listrikmu.</h1>
-      <p class="intro">Mulai dari satu PLTA di tepi air terjun. Rawat pembangkit, salurkan listrik ke kota, dan tambah kapasitas saat pabrik serta data center meminta sambungan.</p>
-      <div class="promo-actions">
-        <a class="play-link" href="play/">
-          Mulai bermain
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <a class="guide-link" href="tutorial/">Baca tutorial</a>
-        <div class="lab-actions">
-          <a class="guide-link" href="solar-lab/">Main Solar Lab</a>
-          <a class="guide-link" href="solar-lab/tutorial/">Tutorial Solar Lab</a>
-        </div>
-        <div class="lab-actions">
-          <a class="guide-link" href="wind-lab/">Main Wind Lab</a>
-          <a class="guide-link" href="wind-lab/tutorial/">Tutorial Wind Lab</a>
-        </div>
-      </div>
+      </a>
+      <a class="header-link" href="#misi-energi">Solar Lab dan Wind Lab <span aria-hidden="true">↓</span></a>
     </div>
-    <figure class="promo-preview">
-      <img src="play/territory-preview.webp" width="1160" height="700" fetchpriority="high" decoding="async" alt="Peta 3D dengan PLTA di tepi air terjun, kota, pabrik, panel surya, dan turbin angin yang terhubung ke jaringan listrik.">
-      <figcaption>Lembah Arunika</figcaption>
-    </figure>
+  </header>
+  <main class="shell home">
+    <section class="promo" aria-labelledby="judul-jaringan">
+      <div class="promo-copy">
+        <p class="eyebrow">Simulasi jaringan listrik 3D</p>
+        <h1 id="judul-jaringan">Bangun jaringan listrikmu.</h1>
+        <p class="intro">Mulai dari satu PLTA di tepi air terjun. Rawat pembangkit, salurkan listrik ke kota, dan tambah kapasitas saat pabrik serta data center meminta sambungan.</p>
+        <div class="promo-actions">
+          <a class="play-link" href="play/">Mulai bermain <span aria-hidden="true">→</span></a>
+          <a class="guide-link" href="tutorial/">Baca tutorial</a>
+        </div>
+      </div>
+      <figure class="promo-preview">
+        <img src="play/territory-preview.webp" width="1160" height="700" fetchpriority="high" decoding="async" alt="Peta 3D dengan PLTA di tepi air terjun, kota, pabrik, panel surya, dan turbin angin yang terhubung ke jaringan listrik.">
+        <figcaption>Lembah Arunika</figcaption>
+      </figure>
+    </section>
+
+    <section class="labs" id="misi-energi" aria-labelledby="judul-misi">
+      <div class="section-heading">
+        <h2 id="judul-misi">Misi energi off-grid</h2>
+        <p>24 jam simulasi · sekitar 4 menit bermain</p>
+      </div>
+      <div class="lab-grid">
+        <article class="lab-card solar" aria-labelledby="judul-solar">
+          <div class="lab-preview">
+            <img src="promo/solar-lab.webp" width="777" height="423" loading="lazy" decoding="async" alt="Diorama Solar Lab dengan panel surya, baterai, inverter, kulkas, dan TV di rumah off-grid.">
+          </div>
+          <div class="lab-copy">
+            <h3 id="judul-solar">Solar Lab</h3>
+            <p>Jaga kulkas tetap menyala sampai pagi. Pilih kapan mematikan TV agar cadangan baterai cukup sepanjang malam.</p>
+            <div class="promo-actions">
+              <a class="play-link" href="solar-lab/">Main Solar Lab <span aria-hidden="true">→</span></a>
+              <a class="guide-link" href="solar-lab/tutorial/">Tutorial Solar Lab</a>
+            </div>
+          </div>
+        </article>
+        <article class="lab-card wind" aria-labelledby="judul-wind">
+          <div class="lab-preview">
+            <img src="promo/wind-lab.webp" width="780" height="425" loading="lazy" decoding="async" alt="Diorama Wind Lab dengan turbin sumbu vertikal, lampu pos pesisir, pompa, dan tangki air.">
+          </div>
+          <div class="lab-copy">
+            <h3 id="judul-wind">Wind Lab</h3>
+            <p>Jaga lampu pos pesisir tetap menyala dan isi tangki 600 liter. Jalankan pompa saat daya angin cukup.</p>
+            <div class="promo-actions">
+              <a class="play-link" href="wind-lab/">Main Wind Lab <span aria-hidden="true">→</span></a>
+              <a class="guide-link" href="wind-lab/tutorial/">Tutorial Wind Lab</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 </body>
 </html>

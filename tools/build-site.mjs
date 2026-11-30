@@ -20,13 +20,14 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-for (const directory of ['play', 'microgrid', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'tutorial/images']) {
+for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'tutorial/images']) {
   await mkdir(join(dist, directory), {recursive: true});
 }
 
 const staticFiles = [
   'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
   'smartgrid-hero.png', 'robots.txt', 'sitemap.xml',
+  'promo/solar-lab.webp', 'promo/wind-lab.webp',
   'play/index.html', 'play/game.css', 'play/game.mjs', 'play/scene.mjs',
   'play/simulation.mjs', 'play/world.mjs', 'play/territory-preview.webp',
   'tutorial/tutorial.css', 'tutorial/tutorial.js',
