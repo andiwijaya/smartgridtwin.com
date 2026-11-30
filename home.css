@@ -119,6 +119,7 @@ h1 {
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px 15px; flex-wrap: wrap; margin-bottom: 13px; }
 .section-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.54rem); letter-spacing: -.053em; line-height: 1.08; }
 .section-heading p { margin: 0; color: #425e4f; font-size: .88rem; }
+.section-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 15px; }
 .lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 25px); }
 .lab-card { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--card-border); border-radius: 13px; background: var(--card-background); }
 .lab-card.solar { --card-border: #d9d2ab; --card-background: #fbf7e9; --action: #365536; --guide: #354e36; --art: #9db69c; }

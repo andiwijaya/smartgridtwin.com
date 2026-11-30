@@ -20,12 +20,13 @@ const existingDist = await realpath(dist).catch(error => {
 });
 if (existingDist && existingDist !== dist) throw new Error('Expected dist inside the SmartGridTwin checkout.');
 await rm(dist, {recursive: true, force: true});
-for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'micro-hydro-lab/tutorial/images', 'tutorial/images']) {
+for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/images', 'wind-lab/tutorial/images', 'micro-hydro-lab/tutorial/images', 'tutorial/images', 'panduan-komponen-energi/images']) {
   await mkdir(join(dist, directory), {recursive: true});
 }
 
 const staticFiles = [
   'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
+  'panduan-komponen-energi/index.html', 'panduan-komponen-energi/article.css',
   'smartgrid-hero.png', 'robots.txt', 'sitemap.xml',
   'promo/solar-lab.webp', 'promo/wind-lab.webp', 'promo/micro-hydro-lab.webp',
   'play/index.html', 'play/game.css', 'play/game.mjs', 'play/scene.mjs',
@@ -39,6 +40,10 @@ const staticFiles = [
     .map(name => 'wind-lab/tutorial/images/' + name + '.webp'),
   ...['mulai', 'pintu-air', 'peringatan-debit', 'hp', 'hasil']
     .map(name => 'micro-hydro-lab/tutorial/images/' + name + '.webp'),
+  ...['solar-atap', 'solar-sel', 'solar-perangkat', 'wind-pesisir', 'wind-rotor', 'wind-perangkat', 'hidro-intake', 'hidro-pipa', 'hidro-mesin']
+    .map(name => 'panduan-komponen-energi/images/' + name + '.webp'),
+  ...['solar-atap', 'wind-pesisir', 'hidro-intake']
+    .map(name => 'panduan-komponen-energi/images/' + name + '-640.webp'),
 ];
 await Promise.all(staticFiles.map(file => copyFile(join(root, file), join(dist, file))));
 await copyFile(join(root, 'play/pilot.css'), join(dist, 'microgrid/pilot.css'));

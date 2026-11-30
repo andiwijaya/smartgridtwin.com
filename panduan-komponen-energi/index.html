@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff3eb">
+  <title>Komponen Panel Surya, Turbin Angin, dan Mikrohidro | SmartGridTwin</title>
+  <meta name="description" content="Kenali bentuk dan fungsi panel surya, MPPT, baterai, turbin angin, pintu air, pipa pesat, dan generator lewat ilustrasi realistis dan contoh dari tiga simulator.">
+  <link rel="canonical" href="https://smartgridtwin.com/panduan-komponen-energi/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Komponen Panel Surya, Turbin Angin, dan Mikrohidro">
+  <meta property="og:description" content="Kenali perangkat pembangkit energi dari bentuk, fungsi, dan aliran energinya. Lihat contoh yang sama di Solar Lab, Wind Lab, dan Micro Hydro Lab.">
+  <meta property="og:url" content="https://smartgridtwin.com/panduan-komponen-energi/">
+  <meta property="og:image" content="https://smartgridtwin.com/panduan-komponen-energi/images/solar-atap.webp">
+  <meta property="og:image:alt" content="Ilustrasi AI fotorealistis panel surya di atap rumah.">
+  <link rel="stylesheet" href="./article.css?v=1">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Komponen Panel Surya, Turbin Angin, dan Mikrohidro",
+      "description": "Panduan bergambar untuk mengenal komponen pembangkit energi dan fungsinya dalam tiga simulator SmartGridTwin.",
+      "inLanguage": "id",
+      "datePublished": "2026-11-30",
+      "mainEntityOfPage": "https://smartgridtwin.com/panduan-komponen-energi/",
+      "author": {"@type": "Organization", "name": "SmartGridTwin", "url": "https://smartgridtwin.com/"},
+      "publisher": {"@type": "Organization", "name": "SmartGridTwin", "url": "https://smartgridtwin.com/"},
+      "image": [
+        "https://smartgridtwin.com/panduan-komponen-energi/images/solar-atap.webp",
+        "https://smartgridtwin.com/panduan-komponen-energi/images/wind-pesisir.webp",
+        "https://smartgridtwin.com/panduan-komponen-energi/images/hidro-intake.webp"
+      ]
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#isi">Lewati ke artikel</a>
+  <header class="site-bar">
+    <div class="shell bar-inner">
+      <a class="brand" href="../" aria-label="Beranda SmartGridTwin">SmartGrid<span>Twin</span></a>
+      <a class="mission-link" href="../#misi-energi">Misi energi <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="isi" class="shell" tabindex="-1">
+    <article aria-labelledby="judul">
+      <header class="intro">
+        <h1 id="judul">Komponen Panel Surya, Turbin Angin, dan Mikrohidro</h1>
+        <p class="dek">Kenali apa yang ditangkap pembangkit, perangkat yang mengubahnya menjadi listrik, dan apa yang terjadi sebelum listrik sampai ke kulkas, pompa, atau desa.</p>
+      </header>
+
+      <div class="article-grid">
+        <nav class="contents" aria-labelledby="judul-daftar">
+          <h2 id="judul-daftar">Daftar isi</h2>
+          <ul>
+            <li><a href="#solar">Solar · Panel surya</a></li>
+            <li><a href="#wind">Wind · Turbin angin</a></li>
+            <li><a href="#micro-hydro">Micro Hydro · Mikrohidro</a></li>
+            <li><a href="#perbandingan">Perbandingan tiga sistem</a></li>
+          </ul>
+        </nav>
+
+        <div class="chapters">
+          <section id="solar" aria-labelledby="judul-solar">
+            <h2 id="judul-solar">Solar · Dari cahaya ke listrik rumah</h2>
+            <p class="lead">Di Solar Lab, panel memasok sebuah rumah off-grid. Saat ada matahari, daya dari panel bisa memenuhi kebutuhan rumah dan mengisi baterai. Selepas matahari terbenam, rumah memakai energi yang masih tersimpan.</p>
+            <figure class="wide-photo">
+              <img src="images/solar-atap.webp" srcset="images/solar-atap-640.webp 640w, images/solar-atap.webp 1200w" sizes="(max-width: 690px) 90vw, (max-width: 1260px) 68vw, 870px" width="1200" height="800" alt="Deretan panel fotovoltaik berbingkai gelap yang ditopang rel di atas genting rumah." fetchpriority="high" decoding="async">
+              <figcaption><span>Ilustrasi AI</span> Rangka dan rel menopang panel, sementara deretan sel pada permukaannya menangkap cahaya.</figcaption>
+            </figure>
+            <p class="flow"><strong>Aliran energi</strong> <span>Cahaya → Panel surya → MPPT dan bus DC ↔ Baterai. Dari bus DC, inverter memasok kulkas dan TV.</span></p>
+            <dl class="components">
+              <div><dt>Sel fotovoltaik, panel, dan rangka</dt><dd>Satu sel fotovoltaik mengubah cahaya menjadi listrik arus searah (DC). Banyak sel dihubungkan dan dilindungi di balik kaca untuk membentuk satu panel. Rangka dan rel menyangga panel pada posisi yang mendapat cahaya. Saat cahaya berkurang, daya yang tersedia dari panel ikut turun.</dd></div>
+              <div><dt>Pengontrol pengisian MPPT</dt><dd><i>Maximum power point tracking</i> mencari titik tegangan dan arus yang menghasilkan daya terbaik dari panel pada kondisi saat itu. Pengontrol juga mengatur penyaluran listrik DC untuk pengisian baterai. Panel dan baterai punya peran berbeda dalam jalur ini.</dd></div>
+              <div id="penyimpanan"><dt>Baterai dan inverter</dt><dd>Baterai menyimpan energi dari sistem listrik dalam bentuk kimia dan memasoknya kembali saat diperlukan. Kapasitas energi biasa ditulis dalam Wh atau kWh. Inverter mengambil daya DC dari sistem dan mengubahnya menjadi arus bolak-balik (AC) untuk peralatan seperti kulkas atau TV. Rating inverter dalam watt menunjukkan daya yang dapat dilayani pada satu waktu.</dd></div>
+              <div><dt>Kabel, konektor, dan proteksi DC</dt><dd>Pada instalasi nyata, kabel dan konektor PV membawa arus antarperangkat. Pemutus DC atau sekering membatasi dampak arus berlebih, sedangkan pelindung lonjakan membantu membatasi tegangan transien. Perlengkapan ini dijelaskan sebagai bagian instalasi nyata di sekitar perangkat yang kamu lihat di simulator.</dd></div>
+            </dl>
+            <div class="photo-pair">
+              <figure>
+                <img src="images/solar-sel.webp" width="800" height="533" alt="Detail beberapa sel silikon gelap pada satu panel, dengan garis logam halus dan tepi rangka aluminium." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Satu sel terlihat sebagai satu bidang gelap. Satu panel menggabungkan banyak sel.</figcaption>
+              </figure>
+              <figure>
+                <img src="images/solar-perangkat.webp" width="800" height="533" alt="Perangkat off-grid terpisah di rak, termasuk pengontrol MPPT, baterai tertutup, inverter bersirip, dan kotak proteksi." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Pengontrol dengan layar, baterai berbentuk kotak, inverter bersirip, dan kotak proteksi.</figcaption>
+              </figure>
+            </div>
+            <aside class="lab-example" aria-labelledby="contoh-solar">
+              <h3 id="contoh-solar">Coba di Solar Lab</h3>
+              <p>Panel model berkapasitas nominal <strong>620 Wp</strong> dan baterainya menyimpan hingga <strong>2.304 Wh</strong> pada kapasitas nominal. Pada malam hari, matikan TV yang meminta 90 W untuk mengurangi laju pemakaian baterai. Amati apakah kulkas yang meminta 70 W tetap menyala sampai pagi.</p>
+              <a href="../solar-lab/">Main Solar Lab <span aria-hidden="true">→</span></a>
+            </aside>
+            <p class="source-links">Rujukan <a href="https://www.energy.gov/cmei/systems/solar-photovoltaic-system-design-basics">Desain sistem fotovoltaik</a> dan <a href="https://www.energy.gov/cmei/systems/power-electronics-and-balance-system-hardware-technologies">perangkat pendukung PV</a>, U.S. Department of Energy.</p>
+          </section>
+
+          <section id="wind" aria-labelledby="judul-wind">
+            <h2 id="judul-wind">Wind · Dari putaran bilah ke pompa air</h2>
+            <p class="lead">Di Wind Lab, turbin kecil di pos pesisir punya sumbu vertikal. Bentuknya mudah dikenali dari bilah yang mengelilingi poros tegak. Listriknya dipakai untuk lampu dan pompa pengisi tangki.</p>
+            <figure class="wide-photo">
+              <img src="images/wind-pesisir.webp" srcset="images/wind-pesisir-640.webp 640w, images/wind-pesisir.webp 1200w" sizes="(max-width: 690px) 90vw, (max-width: 1260px) 68vw, 870px" width="1200" height="800" alt="Turbin angin kecil dengan bilah putih mengelilingi poros tegak di atas tiang dekat pos pesisir." loading="lazy" decoding="async">
+              <figcaption><span>Ilustrasi AI</span> Bilah mengelilingi sumbu vertikal, sementara tiang menyangga turbin di atas pos.</figcaption>
+            </figure>
+            <p class="flow"><strong>Aliran energi</strong> <span>Angin → Rotor dan poros → Generator → Pengontrol dan bus DC ↔ Baterai. Inverter memasok lampu dan pompa.</span></p>
+            <dl class="components">
+              <div><dt>Bilah, rotor, poros, dan tiang</dt><dd>Bilah menangkap energi angin dan membuat rotor berputar. Lengan penghubung menahan bilah pada rotor, poros meneruskan putaran, dan tiang menempatkan turbin di atas tanah. Di diorama, perhatikan sumbu putar yang tegak.</dd></div>
+              <div><dt>Generator dan pengontrol angin</dt><dd>Generator mengubah putaran poros menjadi listrik. Perangkat pengondisian daya pada sistem kecil bisa mencakup penyearah, tergantung jenis generator. Di lab, pengontrol menyalurkan daya generator ke bus DC. Saat simulasi memasuki kondisi proteksi angin kencang, daya dari turbin turun ke nol.</dd></div>
+              <div><dt>Baterai, inverter, dan beban pos</dt><dd><a href="#penyimpanan">Baterai dan inverter</a> memasok beban AC saat perlu. Lampu adalah beban prioritas di lab. Pompa memakai listrik untuk memindahkan air ke tangki. Jadi kapasitas tangki dalam liter menggambarkan cadangan air di pos, sementara kapasitas baterai menggambarkan cadangan energi.</dd></div>
+            </dl>
+            <div class="photo-pair">
+              <figure>
+                <img src="images/wind-rotor.webp" width="800" height="533" alt="Detail bilah dan lengan penahan di sekitar poros tegak, dengan rumah generator di atas tiang." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Lengan penahan menghubungkan bilah ke poros. Rumah generator berada di dekat dasar rotor.</figcaption>
+              </figure>
+              <figure>
+                <img src="images/wind-perangkat.webp" width="800" height="533" alt="Pengontrol, inverter, dan baterai tertutup di area kering dekat pompa serta tangki air pos." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Perangkat listrik pos memasok pompa. Pipa air menuju tangki ditampilkan terpisah.</figcaption>
+              </figure>
+            </div>
+            <aside class="lab-example" aria-labelledby="contoh-wind">
+              <h3 id="contoh-wind">Coba di Wind Lab</h3>
+              <p>Turbin mencapai daya nominal <strong>300 W</strong> pada angin 10 m/s dalam model ini. Saat proteksi aktif pada 15 m/s, baterai <strong>400 Wh</strong> membantu memasok beban. Pilih kapan menyalakan pompa agar tangki mencapai <strong>600 L</strong> dan lampu tetap mendapat daya sampai pagi.</p>
+              <a href="../wind-lab/">Main Wind Lab <span aria-hidden="true">→</span></a>
+            </aside>
+            <p class="source-links">Rujukan <a href="https://www.energy.gov/cmei/systems/windexchange/small-wind-guidebook">Small Wind Guidebook</a>, U.S. Department of Energy.</p>
+          </section>
+
+          <section id="micro-hydro" aria-labelledby="judul-hidro">
+            <h2 id="judul-hidro">Micro Hydro · Dari sungai ke listrik desa</h2>
+            <p class="lead">PLTMH di Micro Hydro Lab mengambil sebagian aliran sungai untuk memutar turbin. Sisanya terus mengalir pada ruas alami. Kedua jalur bertemu lagi setelah air keluar dari pembangkit.</p>
+            <figure class="wide-photo">
+              <img src="images/hidro-intake.webp" srcset="images/hidro-intake-640.webp 640w, images/hidro-intake.webp 1200w" sizes="(max-width: 690px) 90vw, (max-width: 1260px) 68vw, 870px" width="1200" height="800" alt="Bangunan pengambilan air kecil dengan batang saringan dan mekanisme pintu di sisi sungai berbatu." loading="lazy" decoding="async">
+              <figcaption><span>Ilustrasi AI</span> Intake berada di sisi sungai. Pintu mengatur air yang dialihkan ke jalur pembangkit.</figcaption>
+            </figure>
+            <div class="flow">
+              <strong>Dua jalur air setelah intake</strong>
+              <ul>
+                <li><strong>Jalur pembangkit</strong> Pintu air → Pipa pesat → Turbin → Saluran balik → Sungai.</li>
+                <li><strong>Jalur alami</strong> Sungai → Ruas pengukuran debit tersisa → Titik pertemuan dengan saluran balik.</li>
+              </ul>
+            </div>
+            <dl class="components">
+              <div><dt>Intake, saringan, dan pintu air</dt><dd>Intake mengambil air dari sisi sungai. Saringan menahan sampah dan ranting besar sebelum air masuk ke jalur pembangkit. Pintu mengatur seberapa banyak air diteruskan ke turbin. Inilah komponen yang kamu atur saat misi berjalan.</dd></div>
+              <div><dt>Pipa pesat dan tinggi jatuh</dt><dd>Pipa pesat membawa air menuju turbin. Tinggi jatuh bersih adalah tinggi jatuh yang tersedia untuk turbin setelah memperhitungkan kehilangan di jalur air. Dalam model game, tinggi jatuh bersih tetap 8 m, sehingga perubahan debit turbin menjadi pengaruh utama terhadap daya.</dd></div>
+              <div><dt>Turbin, generator, dan panel kontrol</dt><dd>Aliran air memutar turbin. Generator menerima putaran itu dan menghasilkan listrik, lalu daya disalurkan ke desa. Pada pembangkit nyata, panel kontrol dan proteksi membantu mengawasi keluaran dan melindungi peralatan. Diorama menonjolkan turbin, generator, dan jalur listrik ke desa.</dd></div>
+              <div><dt>Saluran balik dan debit tersisa</dt><dd>Saluran balik mengembalikan air dari turbin ke sungai. Indikator debit tersisa mengacu pada ruas alami di antara intake dan titik pengembalian. Membuka pintu lebih besar akan mengurangi debit di ruas tersebut selama debit masuk tetap sama.</dd></div>
+            </dl>
+            <div class="photo-pair">
+              <figure>
+                <img src="images/hidro-pipa.webp" width="800" height="533" alt="Pipa pesat di atas penyangga beton menuruni lereng menuju rumah pembangkit kecil." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Pipa pesat membawa air menuruni lereng hingga masuk ke rumah pembangkit.</figcaption>
+              </figure>
+              <figure>
+                <img src="images/hidro-mesin.webp" width="800" height="533" alt="Rumah turbin yang menerima pipa masuk, generator bersirip yang terhubung dengannya, dan kabinet kontrol." loading="lazy" decoding="async">
+                <figcaption><span>Ilustrasi AI</span> Turbin menerima air. Generator yang terhubung di sebelahnya menghasilkan listrik.</figcaption>
+              </figure>
+            </div>
+            <aside class="lab-example" aria-labelledby="contoh-hidro">
+              <h3 id="contoh-hidro">Coba di Micro Hydro Lab</h3>
+              <p>Pukul 10.00, debit masuk model turun menjadi <strong>36 L/s</strong>. Bukaan Sedang mengarahkan 25 L/s ke turbin dan menyisakan 11 L/s. Pilih Rendah untuk menyisakan 21 L/s sambil memenuhi kebutuhan listrik saat itu. Angka <strong>18 L/s</strong> adalah target debit untuk misi ini.</p>
+              <a href="../micro-hydro-lab/">Main Micro Hydro Lab <span aria-hidden="true">→</span></a>
+            </aside>
+            <p class="source-links">Rujukan <a href="https://www1.eere.energy.gov/water/pdfs/doewater-10107-vol.1-pt1.pdf">Microhydropower Handbook</a>, khususnya bagian sistem aliran sungai.</p>
+          </section>
+
+          <section id="perbandingan" aria-labelledby="judul-banding">
+            <h2 id="judul-banding">Perbandingan tiga sistem</h2>
+            <table class="comparison">
+              <thead><tr><th scope="col">Sumber</th><th scope="col">Perangkat pengubah</th><th scope="col">Keputusan di lab</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Cahaya</th><td>Sel fotovoltaik menghasilkan DC.</td><td>Atur beban agar baterai cukup semalaman.</td></tr>
+                <tr><th scope="row">Angin</th><td>Rotor memutar generator.</td><td>Pilih waktu yang tepat untuk memompa.</td></tr>
+                <tr><th scope="row">Sungai</th><td>Turbin air memutar generator.</td><td>Seimbangkan daya desa dan debit tersisa.</td></tr>
+              </tbody>
+            </table>
+            <p>Di ketiga misi, watt menyatakan daya pada satu waktu. Wh atau kWh menyatakan energi yang dipasok, dipakai, atau disimpan selama suatu periode. Debit dalam L/s adalah ukuran laju aliran air. Ketiga ukuran ini membantu membaca indikator yang berbeda saat bermain.</p>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="shell footer"><a href="../#misi-energi">Kembali ke Misi energi SmartGridTwin <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>
