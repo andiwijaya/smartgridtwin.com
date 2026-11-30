@@ -91,6 +91,22 @@ h1 {
 .play-link:hover { background: #38644f; }
 .play-link span { font-size: 1.12em; line-height: 1; }
 .guide-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--guide, #2d5342); font-size: .9rem; font-weight: 730; text-underline-offset: 4px; }
+.component-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border: 1px solid #94ac96;
+  border-radius: 8px;
+  background: #f5faf1;
+  color: #254b3b;
+  font-size: .86rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.component-link:hover { background: #e5f0e2; text-decoration: underline; text-underline-offset: 3px; }
+.promo-guide { margin-top: 8px; }
 
 .promo-preview {
   position: relative;
@@ -119,7 +135,8 @@ h1 {
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px 15px; flex-wrap: wrap; margin-bottom: 13px; }
 .section-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.54rem); letter-spacing: -.053em; line-height: 1.08; }
 .section-heading p { margin: 0; color: #425e4f; font-size: .88rem; }
-.section-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 15px; }
+.component-guide { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px 16px; margin-top: 13px; padding: 9px 13px; background: #e5ede1; border: 1px solid #c6d6c6; border-radius: 10px; }
+.component-guide p { margin: 0; color: #36584a; font-size: .87rem; line-height: 1.4; }
 .lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 25px); }
 .lab-card { min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--card-border); border-radius: 13px; background: var(--card-background); }
 .lab-card.solar { --card-border: #d9d2ab; --card-background: #fbf7e9; --action: #365536; --guide: #354e36; --art: #9db69c; }
