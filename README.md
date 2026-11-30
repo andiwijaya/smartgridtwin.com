@@ -4,9 +4,11 @@ SmartGridTwin.com hosts a 3D grid simulator at `/play/` and its illustrated guid
 
 `/solar-lab/` is a separate 24-hour residential off-grid mission with a fixed solar and battery system and direct TV load control. Its illustrated guide is at `/solar-lab/tutorial/`. See [the Solar Lab checklist](SOLAR_LAB_CHECKLIST.md) for scope and phased development.
 
+`/wind-lab/` is a 24-hour coastal outpost mission with a vertical-axis wind turbine, a battery, and pump scheduling. Its illustrated guide is at `/wind-lab/tutorial/`. See [the Wind Lab checklist](WIND_LAB_CHECKLIST.md) for the mission calibration and acceptance criteria.
+
 ## Build and deploy
 
-Install dependencies with `npm ci`, then run `npm test` and `npm run build`. The build bundles Solar Lab and the original microgrid simulator, which uses the pinned Common Engine, then packages the rest of the site as static files. Set `SMARTGRID_RELEASE_SHA` to the full commit hash for a release build.
+Install dependencies with `npm ci`, then run `npm test` and `npm run build`. The build bundles Solar Lab, Wind Lab, and the original microgrid simulator, which uses the pinned Common Engine, then packages the rest of the site as static files. Set `SMARTGRID_RELEASE_SHA` to the full commit hash for a release build.
 
 Production deploys use the tested `dist` artifact for a `main` commit. Upload that artifact to the `smartgridtwin-com` Cloudflare Pages project. Check `/release.json` for the deployed commit and the Common Engine version bundled with the microgrid simulator.
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b202e">
+  <title>Wind Lab · Simulasi Turbin Angin Pos Pesisir | SmartGridTwin</title>
+  <meta name="description" content="Jaga lampu pos pesisir dan isi 600 liter air dengan turbin angin di Wind Lab. Amati angin, kelola baterai, dan tentukan kapan pompa bekerja.">
+  <link rel="canonical" href="https://smartgridtwin.com/wind-lab/">
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="shell site-inner">
+      <a class="brand" href="../" aria-label="Beranda SmartGridTwin">SmartGrid<span>Twin</span></a>
+      <nav aria-label="Navigasi SmartGridTwin">
+        <a href="../solar-lab/">Solar Lab</a>
+        <a href="./tutorial/" target="_blank" rel="noopener" aria-label="Tutorial Wind Lab di tab baru">Tutorial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell lab">
+    <header class="intro">
+      <div>
+        <h1>Wind Lab <span>Pos Pesisir</span></h1>
+        <p>Jaga lampu tetap menyala dan isi tangki <strong>600 L</strong> sebelum pukul 06.00 besok.</p>
+      </div>
+      <div class="clock" aria-label="Waktu simulasi"><span id="day">Hari 1</span><time id="clock">06.00</time></div>
+    </header>
+
+    <dl class="indicators" aria-label="Indikator utama">
+      <div><dt>Angin</dt><dd id="wind">2,0 m/s</dd></div>
+      <div><dt>Daya turbin</dt><dd id="generation">0 W</dd><small id="turbine-status">Angin lemah</small></div>
+      <div><dt>Baterai</dt><dd id="charge">55%</dd><small id="battery-status">Memasok daya</small></div>
+      <div><dt>Tangki</dt><dd><span id="volume">0</span><small> / 600 L</small></dd><progress id="tank-progress" max="600" value="0" aria-label="Isi tangki"></progress></div>
+    </dl>
+
+    <div class="workspace">
+      <section class="card controls" aria-labelledby="mission-title">
+        <div class="card-head"><h2 id="mission-title">Kontrol misi</h2><span id="phase">Siap mulai</span></div>
+        <p class="pace">24 jam simulasi · sekitar 4 menit</p>
+        <progress id="mission-progress" max="288" value="0" aria-label="Waktu misi"></progress>
+        <dl class="load-states">
+          <div><dt>Lampu</dt><dd id="lamp-status">Menyala</dd></div>
+          <div><dt>Pompa</dt><dd id="pump-status">Mati</dd></div>
+        </dl>
+        <div class="actions" id="actions">
+          <button id="play" class="secondary" type="button">Mulai misi</button>
+          <button id="pump" class="primary" type="button" disabled>Nyalakan pompa</button>
+        </div>
+        <p class="hint" id="hint" role="status">Pilih waktu dengan daya angin yang cukup untuk mengisi tangki.</p>
+        <button id="restart" class="link-button" type="button" hidden>Ulangi misi</button>
+      </section>
+
+      <section class="card scene" aria-labelledby="scene-title">
+        <div class="card-head">
+          <h2 id="scene-title">Pos pesisir</h2>
+          <div class="scene-tools"><span id="scene-period">Pagi</span><button id="switch-view" class="link-button" type="button" hidden>Tampilan 2D</button></div>
+        </div>
+        <div id="diorama" class="diorama" data-renderer="fallback">
+          <canvas id="scene-canvas" aria-hidden="true"></canvas>
+          <div class="scene-labels" aria-hidden="true">
+            <span data-label="turbine">Turbin</span>
+            <span data-label="lamp">Lampu</span>
+            <span data-label="tank">Tangki</span>
+          </div>
+          <div class="diagram" id="scene-fallback" aria-label="Alur energi dalam tampilan 2D">
+            <div><strong>Angin → Turbin</strong><span>Generator dan kontroler</span></div>
+            <div><strong>Baterai → Inverter</strong><span>Lampu dan pompa</span></div>
+            <div><strong>Pompa → Tangki</strong><span>Aliran air saat pompa bekerja</span></div>
+          </div>
+        </div>
+        <div class="components" role="group" aria-label="Pilih komponen untuk melihat meter">
+          <button type="button" data-component="turbine" aria-pressed="true">Turbin</button>
+          <button type="button" data-component="controller" aria-pressed="false">Kontroler</button>
+          <button type="button" data-component="battery" aria-pressed="false">Baterai</button>
+          <button type="button" data-component="inverter" aria-pressed="false">Inverter</button>
+          <button type="button" data-component="lamp" aria-pressed="false">Lampu</button>
+          <button type="button" data-component="pump" aria-pressed="false">Pompa</button>
+          <button type="button" data-component="tank" aria-pressed="false">Tangki</button>
+        </div>
+      </section>
+
+      <section class="card meter" aria-labelledby="meter-title">
+        <div class="card-head"><h2 id="meter-title">Meter komponen</h2></div>
+        <h3 id="component-name">Turbin</h3>
+        <p id="component-spec"></p>
+        <dl id="component-values"></dl>
+      </section>
+
+      <details class="card history" id="history" open>
+        <summary>Riwayat misi</summary>
+        <div class="chart-keys"><span>Angin (m/s)</span><span>Baterai (%)</span></div>
+        <canvas id="history-chart" aria-label="Grafik angin dan persentase baterai sepanjang misi"></canvas>
+        <p id="no-events" class="muted">Catatan proteksi, pemulihan, dan padam akan muncul di sini.</p>
+        <ol id="events" class="events" aria-label="Kejadian misi"></ol>
+      </details>
+    </div>
+
+    <section id="hasil" class="card results" aria-labelledby="result-title" hidden>
+      <div class="card-head"><h2 id="result-title" tabindex="-1">Hasil misi · Hari 2, 06.00</h2><strong id="outcome"></strong></div>
+      <p id="result-summary"></p>
+      <div class="comparison" role="table" aria-label="Perbandingan hasil misi">
+        <div class="comparison-head" role="row"><span role="columnheader">Metrik</span><span role="columnheader">Percobaanmu</span><span role="columnheader">Jadwal malam <small>20.00–22.00</small></span></div>
+        <div class="comparison-row" role="row"><strong role="rowheader">Durasi lampu padam</strong><span id="your-outage" role="cell"></span><span id="night-outage" role="cell"></span></div>
+        <div class="comparison-row" role="row"><strong role="rowheader">Isi tangki</strong><span id="your-water" role="cell"></span><span id="night-water" role="cell"></span></div>
+        <div class="comparison-row" role="row"><strong role="rowheader">Sisa baterai</strong><span id="your-battery" role="cell"></span><span id="night-battery" role="cell"></span></div>
+      </div>
+      <p class="muted">Kedua percobaan memakai angin, perangkat, dan isi awal baterai yang sama.</p>
+      <div class="result-actions">
+        <button id="retry" class="primary" type="button">Coba lagi</button>
+        <button id="show-history" class="secondary" type="button">Lihat riwayat</button>
+      </div>
+    </section>
+    <noscript><p>Aktifkan JavaScript untuk menjalankan misi Wind Lab.</p></noscript>
+  </main>
+
+  <aside id="quick-controls" class="quick-controls" aria-label="Kontrol cepat misi" hidden>
+    <p id="quick-status"></p>
+    <div class="actions">
+      <button id="quick-play" class="secondary" type="button">Jeda</button>
+      <button id="quick-pump" class="primary" type="button">Nyalakan pompa</button>
+    </div>
+  </aside>
+</body>
+</html>
