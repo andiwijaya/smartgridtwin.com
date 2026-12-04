@@ -285,6 +285,55 @@ async function exerciseCombinedCheckpoint(context, format, touch = false, id = s
   }
 }
 
+async function exerciseHomepage(context) {
+  const page = await context.newPage();
+  const home = new URL('/', origin).href;
+  const link = name => page.getByRole('link', {name, exact: true});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(home);
+    await page.locator('.promo-preview img').evaluate(img => img.decode());
+    assert.match(await page.locator('figcaption').innerText(), /Kurang 4,8 MW/i);
+    await link('Mainkan simulasi jaringan').click();
+    assert.equal(new URL(page.url()).pathname, '/play/');
+    await page.locator('#map-viewport[data-renderer]:not([data-renderer="unavailable"])').waitFor();
+    await page.getByRole('button', {name: '2×', exact: true}).click();
+    await page.goto(home);
+    await link('Mainkan simulasi jaringan').click();
+    await page.locator('[data-speed="2"][aria-pressed="true"]').waitFor();
+    await page.goto(home);
+    await link('Coba misi 4 menit').click();
+    const missions = home + '#misi-energi';
+    assert.equal(page.url(), missions);
+    await page.reload();
+    const heading = page.getByRole('heading', {name: 'Pilih misi energi'});
+    assert.ok(await heading.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    }));
+    const destinations = [
+      ['Main Solar Lab', '/solar-lab/', /Solar Lab/],
+      ['Tutorial Solar Lab', '/solar-lab/tutorial/', /Tutorial Solar Lab/],
+      ['Main Wind Lab', '/wind-lab/', /Wind Lab/],
+      ['Tutorial Wind Lab', '/wind-lab/tutorial/', /Tutorial Wind Lab/],
+      ['Main Micro Hydro Lab', '/micro-hydro-lab/', /Desa Tepi Sungai/],
+      ['Tutorial Micro Hydro Lab', '/micro-hydro-lab/tutorial/', /Tutorial Micro Hydro Lab/],
+      ['Tutorial bermain', '/tutorial/', /Tutorial SmartGridTwin/],
+      ['Kenali komponen pembangkit', '/panduan-komponen-energi/', /Komponen Panel Surya/],
+    ];
+    for (const [label, path, title] of destinations) {
+      await link(label).click();
+      assert.equal(new URL(page.url()).pathname, path);
+      assert.match(await page.getByRole('heading', {level: 1}).innerText(), title);
+      await page.goBack();
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseRelease() {
   const devices = [
     {format: 'desktop', viewport: {width: 1360, height: 900}},
@@ -294,15 +343,10 @@ async function exerciseRelease() {
   for (const {format, ...use} of devices) {
     const context = await browser.newContext(use);
     try {
+      await context.route('https://www.googletagmanager.com/**', route => route.fulfill({status: 204}));
+      await exerciseHomepage(context);
       if (format === 'desktop') {
         const page = await context.newPage();
-        await page.goto(new URL('/', origin).href);
-        assert.equal(await page.locator('.play-link').evaluate(link => new URL(link.href).pathname), '/play/');
-        await page.waitForFunction(() => document.querySelector('.promo-preview img')?.naturalWidth > 0);
-        await page.locator('a[href="tutorial/"]').click();
-        assert.match(await page.locator('main h1').textContent(), /Tutorial SmartGridTwin/);
-        await page.goto(new URL('/play/', origin).href);
-        await page.locator('#map-viewport[data-renderer]').waitFor();
         await page.goto(new URL('/article.html', origin).href);
         assert.match(await page.locator('article h1').textContent(), /kW vs kWh/);
         await page.close();

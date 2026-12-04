@@ -28,7 +28,7 @@ const staticFiles = [
   'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
   'panduan-komponen-energi/index.html', 'panduan-komponen-energi/article.css',
   'smartgrid-hero.png', 'robots.txt', 'sitemap.xml',
-  'promo/solar-lab.webp', 'promo/wind-lab.webp', 'promo/micro-hydro-lab.webp',
+  'promo/tawaran-arunika.webp', 'promo/solar-lab.webp', 'promo/wind-lab.webp', 'promo/micro-hydro-lab.webp',
   'play/index.html', 'play/game.css', 'play/game.mjs', 'play/scene.mjs',
   'play/simulation.mjs', 'play/world.mjs', 'play/territory-preview.webp',
   'tutorial/tutorial.css', 'tutorial/tutorial.js',
