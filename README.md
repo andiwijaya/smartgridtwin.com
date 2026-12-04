@@ -17,6 +17,7 @@ Production deploys use the tested `dist` artifact for a `main` commit. Upload th
 ## Local preview and tests
 
 - Run `npm run qa` to serve the built site on loopback.
+- Run `npm run test:analytics` after building to check the four homepage play links against a local copy of the site with a simulated Google tag.
 - Run `node --test tests/simulation.test.mjs` to check the new grid simulation without installing dependencies.
 - The microgrid build requires access to `@andiwijaya/common-engine@0.3.0` on GitHub Packages. Private CI uses a read-only package token.
 - Run `npm run test:browser` to check the microgrid, with `SMARTGRID_QA_PLAYWRIGHT` pointing to an installed Playwright module if needed. `SMARTGRID_QA_URL` and `SMARTGRID_SMOKE_URL` select a preview or production origin. A named loopback QA session starts at `/microgrid/?qa-session=smartgrid-local`.

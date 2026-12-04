@@ -25,7 +25,7 @@ for (const directory of ['play', 'microgrid', 'promo', 'solar-lab/tutorial/image
 }
 
 const staticFiles = [
-  'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js',
+  'index.html', '404.html', 'article.html', 'home.css', 'styles.css', 'script.js', 'analytics.js',
   'panduan-komponen-energi/index.html', 'panduan-komponen-energi/article.css',
   'smartgrid-hero.png', 'robots.txt', 'sitemap.xml',
   'promo/tawaran-arunika.webp', 'promo/solar-lab.webp', 'promo/wind-lab.webp', 'promo/micro-hydro-lab.webp',

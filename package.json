@@ -10,7 +10,8 @@
     "build": "node tools/build-site.mjs",
     "test": "node --test test/*.test.mjs tests/*.test.mjs",
     "qa": "node tools/serve-pilot.mjs",
-    "test:browser": "node test/browser-pilot.mjs"
+    "test:browser": "node test/browser-pilot.mjs",
+    "test:analytics": "node test/browser-analytics.mjs"
   },
   "dependencies": {
     "@andiwijaya/common-engine": "0.3.0",
