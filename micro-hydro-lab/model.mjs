@@ -21,10 +21,10 @@ export function phaseAt(minute) {
   return PHASES.findLast(phase => minute >= phase.start);
 }
 
-export function evaluateGate({ inflowLps, demandW }, gate) {
-  const turbineLps = Math.min(inflowLps, GATES[gate].flowLps, PLANT.maxFlowLps);
+export function evaluateGate({ inflowLps, demandW }, gate, plant = PLANT) {
+  const turbineLps = Math.min(inflowLps, GATES[gate].flowLps, plant.maxFlowLps);
   const riverLps = inflowLps - turbineLps;
-  const powerW = 9.81 * PLANT.headM * PLANT.efficiency * turbineLps;
+  const powerW = 9.81 * plant.headM * plant.efficiency * turbineLps;
   return {
     inflowLps, demandW, turbineLps, riverLps, powerW,
     riverBelowTarget: riverLps < TARGET_RIVER_LPS,

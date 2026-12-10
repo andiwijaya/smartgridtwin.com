@@ -293,8 +293,12 @@ async function exerciseHomepage(context) {
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(home);
-    await page.locator('.promo-preview img').evaluate(img => img.decode());
-    assert.match(await page.locator('figcaption').innerText(), /Kurang 4,8 MW/i);
+    await page.locator('.campaign img').evaluate(img => img.decode());
+    assert.match(await page.locator('.ev-preview figcaption').innerText(), /11,60[\s\S]*4,40/);
+    await link('Buka studi EV').click();
+    assert.equal(new URL(page.url()).pathname, '/studi/ev-baterai/');
+    await page.getByRole('button', {name: 'Jalankan perbandingan'}).waitFor();
+    await page.goto(home);
     await link('Mainkan simulasi jaringan').click();
     assert.equal(new URL(page.url()).pathname, '/play/');
     await page.locator('#map-viewport[data-renderer]:not([data-renderer="unavailable"])').waitFor();
@@ -319,7 +323,7 @@ async function exerciseHomepage(context) {
       ['Tutorial Wind Lab', '/wind-lab/tutorial/', /Tutorial Wind Lab/],
       ['Main Micro Hydro Lab', '/micro-hydro-lab/', /Desa Tepi Sungai/],
       ['Tutorial Micro Hydro Lab', '/micro-hydro-lab/tutorial/', /Tutorial Micro Hydro Lab/],
-      ['Tutorial bermain', '/tutorial/', /Tutorial SmartGridTwin/],
+      ['Tutorial kampanye', '/tutorial/', /Tutorial SmartGridTwin/],
       ['Kenali komponen pembangkit', '/panduan-komponen-energi/', /Komponen Panel Surya/],
     ];
     for (const [label, path, title] of destinations) {

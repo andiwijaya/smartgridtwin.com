@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.mjs tests/*.test.mjs",
     "qa": "node tools/serve-pilot.mjs",
     "test:browser": "node test/browser-pilot.mjs",
-    "test:analytics": "node test/browser-analytics.mjs"
+    "test:analytics": "node test/browser-analytics.mjs",
+    "test:engineering": "node test/browser-engineering.mjs"
   },
   "dependencies": {
     "@andiwijaya/common-engine": "0.3.0",

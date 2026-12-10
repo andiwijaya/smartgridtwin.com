@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {copyFile, mkdir, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {basename, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {writeEngineeringSite} from '../engineering/site.mjs';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const dist = join(root, 'dist');
@@ -104,4 +105,5 @@ for (const [route, entry] of [
   }
   await writeFile(join(dist, route, 'index.html'), page);
 }
+await writeEngineeringSite(root, dist);
 await writeFile(join(dist, 'release.json'), JSON.stringify({commit, engine}) + '\n');

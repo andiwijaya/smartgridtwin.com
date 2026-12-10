@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8efe2">
-  <title>SmartGridTwin · Simulasi Listrik, Surya, Angin, dan Mikrohidro</title>
-  <meta name="description" content="Cukupkah daya Kota Arunika saat pabrik meminta listrik? Kelola jaringan listrik 3D atau coba misi energi surya, angin, dan mikrohidro dalam sekitar empat menit.">
+  <title>SmartGridTwin · Studi Mikrogrid dan Jaringan Distribusi</title>
+  <meta name="description" content="Uji jadwal pengisian EV, baterai, dan sambungan pelanggan. Bandingkan hasil simulasi dengan batas teknis dan ekspor bukti studi.">
   <link rel="canonical" href="https://smartgridtwin.com/">
-  <meta property="og:title" content="SmartGridTwin · Simulasi Listrik, Surya, Angin, dan Mikrohidro">
-  <meta property="og:description" content="Pabrik minta listrik. Cukupkah daya kotamu? Kelola jaringan Arunika atau coba misi energi empat menit.">
+  <meta property="og:title" content="SmartGridTwin · Studi Mikrogrid dan Jaringan Distribusi">
+  <meta property="og:description" content="Bandingkan keputusan engineering dan periksa hasil simulasi terhadap batas teknis.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://smartgridtwin.com/">
   <meta property="og:image" content="https://smartgridtwin.com/promo/tawaran-arunika.webp">
   <meta property="og:image:alt" content="PLTA Air Terjun dan Kota Arunika pada peta permainan SmartGridTwin">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23243f35'/%3E%3Cpath d='M13 34h12l7-16 6 25 6-9h8' fill='none' stroke='%23d5ea8d' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="home.css?v=9">
+  <link rel="stylesheet" href="home.css?v=10">
   <script defer src="/analytics.js"></script>
 </head>
 <body>
@@ -28,30 +28,49 @@
         </svg>
         <span>SmartGrid<span class="brand-twin">Twin</span></span>
       </a>
-      <a class="header-link" href="tutorial/">Tutorial bermain</a>
+      <nav class="home-nav" aria-label="Navigasi utama">
+        <a class="header-link" href="studi/">Studi</a>
+        <a class="header-link" href="workspace/">Workspace</a>
+        <a class="header-link" href="metodologi/">Metodologi</a>
+        <a class="header-link" href="belajar/">Belajar</a>
+      </nav>
     </div>
   </header>
   <main class="shell home">
-    <section class="promo" aria-labelledby="judul-jaringan">
+    <section class="promo engineering-intro" aria-labelledby="judul-studi">
       <div class="promo-copy">
-        <p class="eyebrow">Simulasi jaringan listrik 3D · Lembah Arunika</p>
-        <h1 id="judul-jaringan">Pabrik minta listrik. <span>Cukupkah daya kotamu?</span></h1>
-        <p class="intro">Kamu mengelola PLTA yang memasok Kota Arunika. Saat pabrik meminta sambungan, cek cadangan daya sebelum kamu memutuskan.</p>
+        <p class="eyebrow">Studi mikrogrid dan jaringan distribusi</p>
+        <h1 id="judul-studi">Kapan waktu terbaik <span>mengisi EV?</span></h1>
+        <p class="intro">Atur jadwal pengisian, bandingkan puncak impor dengan acuan, dan periksa apakah EV tetap menerima 12 kWh.</p>
         <div class="promo-actions">
-          <a class="play-link" href="play/" data-home-event="home_open_grid">Mainkan simulasi jaringan</a>
+          <a class="play-link" href="studi/ev-baterai/">Buka studi EV <span aria-hidden="true">→</span></a>
           <a class="guide-link" href="#misi-energi">Coba misi 4 menit</a>
         </div>
       </div>
-      <figure class="promo-preview">
-        <img src="promo/tawaran-arunika.webp" width="720" height="350" fetchpriority="high" decoding="async" alt="Peta permainan menunjukkan PLTA Air Terjun di sisi sungai yang memasok Kota Arunika.">
+      <figure class="promo-preview ev-preview">
         <figcaption>
-          <p class="offer-label">Contoh tawaran · <strong>Pabrik Pangan Raya</strong></p>
+          <p class="offer-label">Hasil studi · <strong>Puncak impor jaringan</strong></p>
           <dl class="offer-values">
-            <div><dt>Permintaan baru</dt><dd>14 <small>MW</small></dd></div>
-            <div><dt>Jika diterima sekarang</dt><dd>Kurang 4,8 <small>MW</small></dd></div>
+            <div><dt>EV diisi 18.00–22.00</dt><dd>{{EV_REFERENCE_PEAK}} <small>kW</small></dd></div>
+            <div><dt>EV diisi 11.00–15.00</dt><dd>{{EV_ALTERNATIVE_PEAK}} <small>kW</small></dd></div>
           </dl>
+          <p class="ev-caption">Kedua skenario memakai profil 24 jam yang sama dan mengisi EV sebesar 12 kWh.</p>
         </figcaption>
       </figure>
+    </section>
+
+    <section class="promo campaign" aria-labelledby="judul-jaringan">
+      <div class="promo-copy">
+        <p class="eyebrow">Kampanye jaringan 3D</p>
+        <h2 id="judul-jaringan">Kelola jaringan Lembah Arunika</h2>
+        <p class="intro">Kota Arunika bergantung pada PLTA Air Terjun. Rawat pembangkit dan putuskan kapan jaringan siap melayani pelanggan baru.</p>
+        <div class="promo-actions">
+          <a class="play-link" href="play/" data-home-event="home_open_grid">Mainkan simulasi jaringan</a>
+          <a class="guide-link" href="studi/sambungan-arunika/">Uji sambungan 14 MW</a>
+          <a class="guide-link" href="tutorial/">Tutorial kampanye</a>
+        </div>
+      </div>
+      <img src="promo/tawaran-arunika.webp" width="720" height="350" loading="lazy" decoding="async" alt="PLTA Air Terjun dan Kota Arunika pada peta jaringan 3D.">
     </section>
 
     <section class="labs" id="misi-energi" aria-labelledby="judul-misi">
@@ -109,5 +128,6 @@
       </div>
     </section>
   </main>
+  <footer class="shell home-footer"><a href="privacy/">Privasi dan analitik</a></footer>
 </body>
 </html>

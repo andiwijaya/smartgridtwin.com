@@ -16,30 +16,27 @@ export const equipment = Object.freeze({
   tank: Object.freeze({ targetLiters: 600 }),
 });
 
-const { turbine, controller, battery, inverter, lamp, pump, tank } = equipment;
 const stepHours = STEP_MINUTES / 60;
-const floorWh = battery.capacityWh * battery.cutoffPercent / 100;
-const lampDC = lamp.demandW / inverter.efficiency + inverter.idleW;
-const pumpAndLampDC = (lamp.demandW + pump.demandW) / inverter.efficiency + inverter.idleW;
 const epsilon = 1e-8;
-const windPeriods = [
+export const windPeriods = [
   { end: 4 * 60, speed: 2 },
   { end: 8 * 60, speed: 8.2 },
   { end: 9 * 60, speed: 15 },
   { end: 12 * 60, speed: 5 },
 ];
 
-export function windAt(elapsedMinutes) {
-  return windPeriods.find(period => elapsedMinutes < period.end)?.speed ?? 2;
+export function windAt(elapsedMinutes, profile = windPeriods) {
+  return profile.find(period => elapsedMinutes < period.end)?.speed ?? 2;
 }
 
-export function generatorPotential(speed) {
+export function generatorPotential(speed, turbine = equipment.turbine) {
   if (speed <= turbine.cutIn || speed >= turbine.cutOut) return 0;
   const fraction = (speed ** 3 - turbine.cutIn ** 3) / (turbine.ratedSpeed ** 3 - turbine.cutIn ** 3);
   return turbine.ratedW * Math.min(fraction, 1);
 }
 
-export function createMission() {
+export function createMission(configuration = equipment) {
+  const {battery} = configuration;
   return {
     tick: 0,
     pumpMode: 'off',
@@ -54,19 +51,23 @@ export function createMission() {
   };
 }
 
-export function setPump(state, on) {
-  if (state.tick >= MISSION_STEPS || state.liters >= tank.targetLiters) return state;
+export function setPump(state, on, configuration = equipment) {
+  if (state.tick >= MISSION_STEPS || state.liters >= configuration.tank.targetLiters) return state;
   return { ...state, pumpMode: on ? 'on' : 'off' };
 }
 
-export function measureMission(state) {
+export function measureMission(state, configuration = equipment, profile = windPeriods) {
   if (state.tick >= MISSION_STEPS) return state.last;
+  const {turbine, controller, battery, inverter, lamp, pump, tank} = configuration;
+  const floorWh = battery.capacityWh * battery.cutoffPercent / 100;
+  const lampDC = lamp.demandW / inverter.efficiency + inverter.idleW;
+  const pumpAndLampDC = (lamp.demandW + pump.demandW) / inverter.efficiency + inverter.idleW;
   const elapsedMinutes = state.tick * STEP_MINUTES;
-  const speed = windAt(elapsedMinutes);
+  const speed = windAt(elapsedMinutes, profile);
   const canRestart = speed <= turbine.restartSpeed && state.safeMinutes >= turbine.restartMinutes;
   const protectedRotor = speed >= turbine.cutOut || (state.protected && !canRestart);
   const safeMinutes = protectedRotor && speed <= turbine.restartSpeed ? state.safeMinutes + STEP_MINUTES : 0;
-  const generatorW = protectedRotor ? 0 : generatorPotential(speed);
+  const generatorW = protectedRotor ? 0 : generatorPotential(speed, turbine);
   const availableBusW = generatorW * controller.efficiency;
   const lampDeficitW = Math.max(0, lampDC - availableBusW);
   const combinedDeficitW = Math.max(0, pumpAndLampDC - availableBusW);
@@ -125,14 +126,14 @@ export function measureMission(state) {
   };
 }
 
-export function advanceMission(state) {
+export function advanceMission(state, configuration = equipment, profile = windPeriods) {
   if (state.tick >= MISSION_STEPS) return state;
-  const interval = measureMission(state);
+  const interval = measureMission(state, configuration, profile);
   const totals = Object.fromEntries(Object.entries(state.totals).map(([key, value]) => [key, value + interval.energy[key]]));
   return {
     ...state,
     tick: state.tick + 1,
-    pumpMode: interval.liters >= tank.targetLiters ? 'off' : interval.pumpHeld ? 'held' : state.pumpMode,
+    pumpMode: interval.liters >= configuration.tank.targetLiters ? 'off' : interval.pumpHeld ? 'held' : state.pumpMode,
     batteryWh: interval.batteryWh,
     liters: interval.liters,
     protected: interval.protected,
@@ -156,5 +157,5 @@ export function runBaseline() {
 }
 
 export function batteryPercent(wh) {
-  return wh / battery.capacityWh * 100;
+  return wh / equipment.battery.capacityWh * 100;
 }

@@ -18,19 +18,17 @@ export const equipment = Object.freeze({
 });
 
 const stepHours = STEP_MINUTES / 60;
-const floorWh = equipment.battery.capacityWh * equipment.battery.cutoffPercent / 100;
-const restartWh = equipment.battery.capacityWh * equipment.battery.restartPercent / 100;
 const epsilon = 1e-8;
-const sunProfile = [
+export const sunProfile = Object.freeze([
   0.02, 0.10, 0.28, 0.48, 0.63, 0.77, 0.84, 0.80, 0.72, 0.55, 0.34, 0.14,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02,
-];
+]);
 
-export function createMission() {
+export function createMission(configuration = equipment) {
   return {
     tick: 0,
     tvOn: true,
-    batteryWh: equipment.battery.capacityWh * equipment.battery.initialPercent / 100,
+    batteryWh: configuration.battery.capacityWh * configuration.battery.initialPercent / 100,
     inverterReady: true,
     firstOutageMinute: null,
     outageMinutes: 0,
@@ -42,17 +40,19 @@ export function createMission() {
   };
 }
 
-function sunlightAt(elapsedHours) {
+function sunlightAt(elapsedHours, profile) {
   const hour = Math.min(23, Math.floor(elapsedHours));
   const fraction = elapsedHours - hour;
-  return sunProfile[hour] * (1 - fraction) + sunProfile[hour + 1] * fraction;
+  return profile[hour] * (1 - fraction) + profile[hour + 1] * fraction;
 }
 
-export function measureMission(state) {
+export function measureMission(state, configuration = equipment, profile = sunProfile) {
   if (state.tick >= MISSION_STEPS) return state.last;
 
-  const { solar, controller, battery, inverter, fridge, tv } = equipment;
-  const sunlight = sunlightAt((state.tick + 0.5) * stepHours);
+  const { solar, controller, battery, inverter, fridge, tv } = configuration;
+  const floorWh = battery.capacityWh * battery.cutoffPercent / 100;
+  const restartWh = battery.capacityWh * battery.restartPercent / 100;
+  const sunlight = sunlightAt((state.tick + 0.5) * stepHours, profile);
   const pvPotentialW = solar.ratingW * sunlight;
   const busAvailableW = Math.min(pvPotentialW * controller.efficiency, controller.busV * controller.maxOutputA);
   const demandW = fridge.demandW + (state.tvOn ? tv.demandW : 0);
@@ -99,9 +99,9 @@ export function measureMission(state) {
   };
 }
 
-export function advanceMission(state) {
+export function advanceMission(state, configuration = equipment, profile = sunProfile) {
   if (state.tick >= MISSION_STEPS) return state;
-  const interval = measureMission(state);
+  const interval = measureMission(state, configuration, profile);
   const totals = Object.fromEntries(Object.entries(state.totals).map(([key, value]) => [key, value + interval.energy[key]]));
   return {
     ...state,

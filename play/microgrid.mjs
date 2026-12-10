@@ -6,14 +6,15 @@ const BATTERY_LIMIT_WH = 1_000;
 const EV_LIMIT_WH = 1_800;
 
 // One tick is a quarter hour. Profiles hold constant within each scenario hour.
-const HOUSE_W = [
+const HOUSE_W = Object.freeze([
   900, 820, 760, 720, 720, 880, 1_600, 2_400, 2_000, 1_300, 1_100, 1_200,
   1_400, 1_300, 1_100, 1_200, 1_640, 2_300, 4_200, 4_400, 4_100, 3_100, 1_800, 1_200,
-];
-const SOLAR_W = [
+]);
+const SOLAR_W = Object.freeze([
   0, 0, 0, 0, 0, 0, 400, 1_200, 2_200, 3_700, 5_000, 6_200,
   6_500, 6_000, 4_700, 3_100, 1_500, 400, 0, 0, 0, 0, 0, 0,
-];
+]);
+export const gridProfiles = Object.freeze({houseW: HOUSE_W, solarW: SOLAR_W});
 
 export function initialGridState() {
   return {
