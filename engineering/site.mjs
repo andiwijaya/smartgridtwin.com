@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {evStudy} from './ev.mjs';
 import {studies} from './studies.mjs';
 import {runStudy} from './study.mjs';
+import {editor, launcher} from './workspace-page.mjs';
 
 const studyPath = study => `/studi/${study.id}/`;
 
@@ -28,13 +29,19 @@ function studyPage(study) {
   const inputReference = study.fields.map(field => {
     const value = study.reference[field.key];
     const label = field.options ? field.options.find(([key]) => key === value)?.[1] : value;
-    return `<div><dt>${field.label}</dt><dd>${label}</dd></div>`;
+    return `<div><dt>${field.label}</dt><dd id="reference-${field.key}">${label}</dd></div>`;
   }).join('');
+  const demandEditor = study.lockedDemand ? `<p id="locked-basis">Kebutuhan terkunci 14 MW · 09.00–21.00 WIB · interval 15 menit.</p>
+      <details class="fixture"><summary>Buat skenario kebutuhan baru</summary><form id="demand-form">
+        <label for="demand-value">Permintaan untuk basis baru (MW)<input id="demand-value" type="number" min="0" max="25" step="any" required value="14"></label>
+        <button type="submit" id="apply-demand" disabled>Gunakan basis baru</button></form></details>
+      <p><a href="/workspace/">Buka workspace proyek Arunika</a></p>` : '';
   return `<div data-study="${study.id}">
-  <section class="page-intro"><a class="back-link" href="/studi/">← Semua studi</a><h1>${study.title}</h1><p>${study.description}</p></section>
+  <section class="page-intro"><a class="back-link" href="/studi/">← Semua studi</a><h1 id="study-title">${study.title}</h1><p>${study.description}</p></section>
   <div class="setup-grid">
     <section class="panel" aria-labelledby="reference-heading"><h2 id="reference-heading">Skenario acuan</h2>
       <dl class="reference">${inputReference}</dl>
+      ${demandEditor}
       <p>${study.fixture.source}. ${study.horizonMinutes / 60} jam, interval ${study.stepMinutes} menit.</p>
       <a href="/metodologi/#${study.id}">Periksa asumsi dan metode</a>
       <details class="fixture"><summary>Lihat profil dan parameter kasus</summary><pre>${JSON.stringify(study.fixture, null, 2).replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</pre></details>
@@ -52,6 +59,7 @@ function studyPage(study) {
     <div class="result-heading"><div><h2 id="result-heading">Hasil perbandingan</h2><p id="study-result-status" role="status"></p></div>
       <div class="actions"><button type="button" id="save-csv">Ekspor CSV</button><button type="button" id="save-json">Ekspor JSON</button></div></div>
     <p class="note" id="study-note" hidden></p>
+    ${study.lockedDemand ? '<p id="design-decision" class="note" role="status"></p>' : ''}
     <div class="table-wrap" role="region" aria-label="Tabel hasil perbandingan" tabindex="0"><table class="metrics-table">
       <thead><tr><th scope="col">Metrik</th><th scope="col">Acuan</th><th scope="col">Alternatif</th></tr></thead>
       <tbody id="metric-body"></tbody></table></div>
@@ -70,7 +78,9 @@ function methodology() {
   const notes = studies.map(study => `<section class="panel" id="${study.id}"><h2>${study.shortTitle}</h2><p>${study.fixture.source}. Model ${study.version}. Horizon ${study.horizonMinutes / 60} jam, interval ${study.stepMinutes} menit.</p><p>${study.method}</p><p><a href="${studyPath(study)}">Buka kasus</a></p></section>`).join('');
   return `<section class="page-intro"><h1>Metodologi engineering</h1><p>Periksa cara model menghasilkan angka, profil yang digunakan, dan batas interpretasi setiap hasil.</p></section>
   <div class="article-flow"><section class="panel"><h2>Status bukti</h2><p>Kasus publik memakai profil sintetis untuk studi perencanaan. Status penerimaan mengikuti skenario dan batas masing-masing kasus. Kalibrasi dengan pengukuran lapangan belum tersedia.</p>
-  <p>Setiap hasil menyimpan versi model, parameter, profil, langkah waktu, dan SHA-256 fixture. Perbandingan menggunakan acuan dan alternatif dari revisi yang sama. Status belum dapat dinilai menandai ketika perhitungan atau data yang disyaratkan tidak lengkap.</p></section>
+  <p>Hasil Arunika mengikat versi solver, basis penilaian, revisi model, dan kejadian dengan SHA-256. Dua revisi desain dapat dibandingkan jika profil P/Q, identitas beban, horizon, dan kriteria setara. Perubahan kebutuhan membuat basis tersendiri. Status belum dapat dinilai menandai perhitungan atau data yang tidak lengkap.</p></section>
+  <section class="panel" id="workspace-arunika"><h2>Proyek radial Arunika</h2><p>Workspace memakai model seimbang dengan satu sumber dan trafo impedansi seri yang dirujuk ke basis tegangan yang sama. CSV profil memakai P dalam kW, Q dalam kvar, dan 96 interval 15 menit per beban. Q positif menandai kebutuhan induktif. Profil dan hasil proyek disimpan di browser.</p>
+  <p>Loading dan energi tidak terlayani dinilai terpisah. Angka energi yang terlayani berasal dari asumsi model dan setpoint layanan yang dipilih. Jika loading melewati rating, keputusan tetap melanggar batas jaringan walaupun ENS pada run tersebut nol. Saat suatu aset dibuka, kebutuhan di hilir tetap diperhitungkan.</p><a href="/workspace/">Buka workspace proyek</a></section>
   <section class="panel" id="verifikasi-numerik"><h2>Verifikasi numerik Arunika</h2>
   <p>Versi radial 1.0.0 dibandingkan dengan OpenDSSDirect.py 0.9.4 dan DSS C-API 0.14.5. Empat snapshot seimbang mencakup tanpa beban, sambungan langsung, pembatasan beban, dan penguatan F1. Kasus menyetarakan impedansi seri, beban P/Q, dan sumber kaku.</p>
   <p>Toleransi pembanding mencakup 0,00001 p.u. untuk tegangan, 0,001 MW atau MVAr per jalur, 0,06 A, dan 0,0001 MW rugi daya. Uji analitis dan uji isolasi dijalankan terpisah.</p>
@@ -83,7 +93,7 @@ export async function writeEngineeringSite(root, dist) {
   const stylesheet = await readFile(join(root, 'engineering/site.css'));
   const cssName = `engineering-${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}.css`;
   await writeFile(join(shared, cssName), stylesheet);
-  const bundle = await build({absWorkingDir: root, entryPoints: {study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs'}, outdir: shared,
+  const bundle = await build({absWorkingDir: root, entryPoints: {study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs', workspace: 'engineering/workspace.mjs'}, outdir: shared,
     entryNames: '[name]-[hash]', format: 'esm', target: 'es2022', bundle: true, minify: true, metafile: true});
   const scripts = Object.fromEntries(Object.keys(bundle.metafile.outputs).map(path => {
     const file = path.split('/').at(-1);
@@ -98,7 +108,8 @@ export async function writeEngineeringSite(root, dist) {
     ['/studi/', 'Studi engineering', 'Jalankan dan bandingkan studi mikrogrid, pembangkit, dan jaringan distribusi.',
       `<section class="page-intro"><h1>Studi engineering</h1><p>Pilih pertanyaan, jalankan acuan dan alternatif, lalu periksa keputusan terhadap batas teknis.</p></section>${studyLinks(studies)}`],
     ['/workspace/', 'Workspace engineering', 'Buka model, periksa parameter, dan bandingkan bukti teknik.',
-      `<section class="page-intro"><h1>Workspace engineering</h1><p>Buka kasus untuk mengubah input, memeriksa hasil per interval, dan mengulang konfigurasi dari berkas JSON.</p></section>${studyLinks(studies)}`],
+      `${launcher}<h2 class="workspace-catalog-title">Kasus studi bawaan</h2>${studyLinks(studies)}`, 'workspace'],
+    ['/workspace/arunika/', 'Editor proyek Arunika', 'Sunting jaringan, impor profil beban, dan bandingkan revisi proyek radial.', editor, 'workspace'],
     ['/metodologi/', 'Metodologi engineering', 'Asumsi, satuan, batas dan status verifikasi model SmartGridTwin.', methodology()],
     ['/belajar/', 'Belajar sistem tenaga', 'Dasar listrik, panduan komponen, misi, dan studi terpandu berbahasa Indonesia.',
       `<section class="page-intro"><h1>Belajar sistem tenaga</h1><p>Mulai dari cara membaca satuan dan aliran energi. Terapkan konsepnya dengan mengubah satu keputusan pada satu waktu.</p></section>

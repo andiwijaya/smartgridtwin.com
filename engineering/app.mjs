@@ -1,5 +1,5 @@
 import {studies} from './studies.mjs';
-import {columnNames, createEvidence, exportCsv, fixtureChecksum, restoreInput, runStudy} from './study.mjs';
+import {columnNames, comparisonOf, createEvidence, exportCsv, fixtureChecksum, restoreComparison, runIdentity, runStudy} from './study.mjs';
 import {recordStudyEvent} from './telemetry.mjs';
 
 const app = document.querySelector('[data-study]');
@@ -11,6 +11,7 @@ const displayNumber = new Intl.NumberFormat('id-ID', {maximumFractionDigits: stu
 const states = {pass: 'Memenuhi', fail: 'Melanggar', unknown: 'Belum dapat dinilai'};
 let runs = null;
 let revision = 0;
+let activeReference = study.reference;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -40,13 +41,18 @@ function buildFields() {
       control.max = field.max;
       control.step = field.integer ? '1' : 'any';
     }
+    if (study.lockedDemand && field.key === 'factoryMW') control.readOnly = true;
     label.htmlFor = control.id;
     label.append(control);
     fields.set(field.key, control);
     get('study-fields').append(label);
   }
   preset.addEventListener('change', () => {
-    if (preset.value !== 'custom') setInput(study.alternatives[Number(preset.value)].input);
+    if (preset.value !== 'custom') {
+      const input = study.alternatives[Number(preset.value)].input;
+      setInput(study.lockedDemand ? {...input, factoryMW: activeReference.factoryMW,
+        capMW: input.capMW === study.reference.capMW ? activeReference.capMW : input.capMW} : input);
+    }
     invalidate();
   });
   setInput(study.alternatives[0].input);
@@ -63,6 +69,19 @@ function readInput() {
     const control = fields.get(field.key);
     return [field.key, field.options ? field.options[Number(control.value)]?.[0] : control.valueAsNumber];
   }));
+}
+
+function useDemandReference(reference) {
+  activeReference = reference;
+  const demand = displayNumber.format(reference.factoryMW);
+  get('reference-factoryMW').textContent = demand;
+  get('reference-capMW').textContent = demand;
+  get('demand-value').value = reference.factoryMW;
+  get('locked-basis').textContent = `Kebutuhan terkunci ${demand} MW · 09.00–21.00 WIB · interval 15 menit.`;
+  if (study.id === 'sambungan-arunika') get('study-title').textContent = `Uji sambungan pabrik ${demand} MW di Arunika`;
+  for (const [index, option] of study.alternatives.entries()) {
+    get('study-preset').options[index].text = option.label.replace('14 MW', `${demand} MW`);
+  }
 }
 
 function time(minute) {
@@ -294,8 +313,9 @@ function invalidate() {
 function runComparison() {
   try {
     const input = readInput();
-    const reference = runStudy(study, study.reference);
+    const reference = runStudy(study, activeReference);
     const alternative = runStudy(study, input);
+    const comparison = comparisonOf(reference, alternative);
     revision += 1;
     runs = {reference, alternative};
     get('study-results').hidden = false;
@@ -307,6 +327,12 @@ function runComparison() {
     get('study-note').textContent = note;
     get('study-note').hidden = !note;
     get('study-result-status').textContent = alternative.status === 'completed' ? 'Perbandingan selesai.' : 'Perhitungan tidak lengkap. Tinjau status dan tabel hasil.';
+    const decision = get('design-decision');
+    if (decision) {
+      decision.textContent = comparison.status === 'different-basis'
+        ? 'Tidak setara untuk keputusan desain. Tabel menampilkan hasil pada masing-masing basis.'
+        : `Keputusan alternatif · ${states[comparison.verdict] ?? states.unknown} untuk kebutuhan ${displayNumber.format(activeReference.factoryMW)} MW.`;
+    }
     get('save-csv').disabled = false;
     get('save-json').disabled = false;
     get('form-status').textContent = '';
@@ -331,9 +357,9 @@ async function download(format) {
   const {reference, alternative} = runs;
   try {
     if (format === 'csv') {
-      const hash = await fixtureChecksum(study);
+      const [hash, a, b] = await Promise.all([fixtureChecksum(study), runIdentity(reference), runIdentity(alternative)]);
       if (editingRevision !== revision) return;
-      saveFile(`${study.id}.csv`, exportCsv(study, reference, alternative, hash), 'text/csv;charset=utf-8');
+      saveFile(`${study.id}.csv`, exportCsv(study, reference, alternative, hash, {reference: a, alternative: b}), 'text/csv;charset=utf-8');
     } else {
       const evidence = await createEvidence(study, reference, alternative);
       if (editingRevision !== revision) return;
@@ -346,6 +372,20 @@ async function download(format) {
 }
 
 buildFields();
+if (study.lockedDemand) {
+  useDemandReference(study.reference);
+  get('demand-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const factoryMW = get('demand-value').valueAsNumber;
+    const reference = {...study.reference, factoryMW, capMW: factoryMW};
+    useDemandReference(reference);
+    setInput({...study.alternatives[0].input, factoryMW});
+    get('study-preset').value = '0';
+    invalidate();
+    get('form-status').textContent = `Skenario kebutuhan ${displayNumber.format(factoryMW)} MW siap dijalankan dengan acuan baru.`;
+  });
+  get('apply-demand').disabled = false;
+}
 recordStudyEvent('study_open');
 get('restore-json').addEventListener('change', async event => {
   const file = event.target.files[0];
@@ -353,12 +393,14 @@ get('restore-json').addEventListener('change', async event => {
   const editingRevision = revision;
   try {
     if (file.size > 10_000_000) throw new RangeError('Berkas studi terlalu besar. Batas impor adalah 10 MB.');
-    const input = await restoreInput(study, await file.text());
-    runStudy(study, input);
+    const restored = await restoreComparison(study, await file.text());
+    runStudy(study, restored.alternative);
     if (editingRevision !== revision) return;
-    setInput(input);
+    if (study.lockedDemand) useDemandReference(restored.reference);
+    setInput(restored.alternative);
     get('study-preset').value = 'custom';
     runComparison();
+    if (restored.rebased) get('form-status').textContent = 'Arsip memakai dua kebutuhan berbeda. Alternatif dijalankan kembali dengan acuan baru yang setara.';
   } catch (error) {
     get('form-status').textContent = `Impor gagal. ${error.message}`;
   } finally {

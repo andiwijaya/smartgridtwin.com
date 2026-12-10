@@ -1,4 +1,4 @@
-export const evidenceSchema = 'smartgridtwin-study/1';
+export const evidenceSchema = 'smartgridtwin-study/2';
 
 export function normalizeInput(study, raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new TypeError('Konfigurasi studi tidak valid.');
@@ -21,10 +21,23 @@ export function runStudy(study, raw) {
   const input = normalizeInput(study, raw);
   const result = study.run(input);
   const status = result.status ?? 'completed';
-  return {
-    ...result, input, status,
-    criteria: (study.criteriaFor?.(input) ?? study.criteria).map(rule => ({...rule, status: criterionStatus(rule, result.metrics[rule.metric], status === 'completed')})),
-  };
+  return assessRun({...result, input, status}, study.criteriaFor?.(input) ?? study.criteria);
+}
+
+export function assessRun(result, rules) {
+  const status = result.status ?? 'completed';
+  const criteria = rules.map(rule => ({...rule, status: criterionStatus(rule, result.metrics[rule.metric], status === 'completed')}));
+  const verdict = status !== 'completed' || criteria.some(rule => rule.status === 'unknown') ? 'unknown'
+    : criteria.some(rule => rule.status === 'fail') ? 'fail' : 'pass';
+  return {...result, status, criteria, verdict};
+}
+
+export function comparisonOf(reference, alternative) {
+  const comparable = (!reference.basis && !alternative.basis) || (reference.basis && alternative.basis
+    && canonicalJson(reference.basis) === canonicalJson(alternative.basis));
+  if (!comparable) return {status: 'different-basis', verdict: null};
+  if (reference.verdict === 'unknown' || alternative.verdict === 'unknown') return {status: 'incomplete', verdict: null};
+  return {status: 'comparable', verdict: alternative.verdict};
 }
 
 export function canonicalJson(value) {
@@ -35,10 +48,19 @@ export function canonicalJson(value) {
   return JSON.stringify(value);
 }
 
-export async function fixtureChecksum(study) {
-  const contents = canonicalJson({profile: study.fixture, reference: study.reference, step: study.stepMinutes, horizon: study.horizonMinutes});
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(contents));
+export async function checksum(value) {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalJson(value)));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function fixtureChecksum(study) {
+  return checksum({profile: study.fixture, reference: study.reference, step: study.stepMinutes, horizon: study.horizonMinutes});
+}
+
+export async function runIdentity(run) {
+  if (!run.basis) return null;
+  const [basisSha256, modelSha256, scenarioSha256] = await Promise.all([checksum(run.basis), checksum(run.model), checksum(run.scenario)]);
+  return {basisSha256, modelSha256, scenarioSha256};
 }
 
 export async function createEvidence(study, reference, alternative) {
@@ -47,36 +69,64 @@ export async function createEvidence(study, reference, alternative) {
     fixture: study.fixture, clock: {type: 'synthetic-local', startMinute: study.startMinute,
       horizonMinutes: study.horizonMinutes, stepMinutes: study.stepMinutes},
     exportedAt: new Date().toISOString(),
-    reference, alternative,
+    comparison: comparisonOf(reference, alternative),
+    reference: {...reference, identity: await runIdentity(reference)}, alternative: {...alternative, identity: await runIdentity(alternative)},
   };
 }
 
-export async function restoreInput(study, json) {
+export async function restoreComparison(study, json) {
   const data = JSON.parse(json);
-  if (data?.schema !== evidenceSchema || data.caseId !== study.id || data.modelVersion !== study.version) {
+  const legacy = data?.schema === 'smartgridtwin-study/1';
+  if ((!legacy && data?.schema !== evidenceSchema) || data.caseId !== study.id
+    || (data.modelVersion !== study.version && !(legacy && study.legacyVersions?.includes(data.modelVersion)))) {
     throw new RangeError('Pilih ekspor dari kasus dan versi model yang sama.');
   }
   if (data.fixtureSha256 !== await fixtureChecksum(study) || canonicalJson(data.fixture) !== canonicalJson(study.fixture)) {
     throw new RangeError('Profil di berkas berbeda dari profil kasus ini.');
   }
-  return normalizeInput(study, data.alternative?.input);
+  const alternative = normalizeInput(study, data.alternative?.input);
+  let reference = study.reference;
+  let rebased = false;
+  if (study.lockedDemand) {
+    const saved = normalizeInput(study, data.reference?.input);
+    if (saved.factoryMW !== alternative.factoryMW && !legacy) throw new RangeError('Berkas membandingkan dua kebutuhan pabrik yang berbeda.');
+    rebased = saved.factoryMW !== alternative.factoryMW;
+    reference = {...study.reference, factoryMW: alternative.factoryMW, capMW: alternative.factoryMW};
+    if (!legacy && canonicalJson(saved) !== canonicalJson(reference)) throw new RangeError('Acuan pada berkas tidak cocok dengan skenario studi.');
+    if (!legacy) {
+      for (const [label, input] of [['reference', reference], ['alternative', alternative]]) {
+        const identity = await runIdentity(runStudy(study, input));
+        if (canonicalJson(identity) !== canonicalJson(data[label]?.identity)) throw new RangeError('Identitas input di berkas tidak cocok.');
+      }
+    }
+  }
+  return {reference, alternative, rebased};
+}
+
+export async function restoreInput(study, json) {
+  return (await restoreComparison(study, json)).alternative;
 }
 
 export function columnNames(reference, alternative) {
   return [...new Set([...reference.rows, ...alternative.rows].flatMap(Object.keys))];
 }
 
-function csvValue(value) {
+export function csvValue(value) {
   if (value == null) return '';
-  return typeof value === 'string' ? `"${value.replaceAll('"', '""')}"` : String(value);
+  if (typeof value !== 'string') return String(value);
+  const text = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
-export function exportCsv(study, reference, alternative, fixtureSha256) {
+export function exportCsv(study, reference, alternative, fixtureSha256, identities = {}) {
   const fields = columnNames(reference, alternative);
-  const lines = [['case_id', 'model_version', 'fixture_sha256', 'run', ...fields].join(',')];
+  const comparison = comparisonOf(reference, alternative);
+  const lines = [['case_id', 'model_version', 'fixture_sha256', 'run', 'comparison', 'design_verdict', 'basis_sha256', 'model_sha256', 'scenario_sha256', ...fields].join(',')];
   for (const [label, result] of [['reference', reference], ['alternative', alternative]]) {
+    const identity = identities[label];
     for (const row of result.rows) {
-      lines.push([study.id, study.version, fixtureSha256, label, ...fields.map(field => row[field])].map(csvValue).join(','));
+      lines.push([study.id, study.version, fixtureSha256, label, comparison.status, comparison.verdict,
+        identity?.basisSha256, identity?.modelSha256, identity?.scenarioSha256, ...fields.map(field => row[field])].map(csvValue).join(','));
     }
   }
   return `${lines.join('\r\n')}\r\n`;

@@ -100,3 +100,24 @@ canvas { display: block; width: 100%; height: auto; margin-top: .45rem; }
   .metrics-table .criterion { font-size: .79em; }
 }
 [hidden] { display: none !important; }
+
+.workspace-catalog-title { margin-block: 1.4rem .7rem; }
+.project-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+#project-editor { display: grid; gap: .8rem; }
+#project-editor .article-flow { max-width: none; }
+.project-section > .table-wrap { margin-top: .65rem; }
+.project-section > p { color: var(--subtle); }
+.project-section form { margin-top: 1rem; }
+fieldset { border: 0; padding: 0; min-width: 0; margin: 0; }
+legend { margin-bottom: .5rem; font-weight: 700; }
+fieldset > label + button, fieldset > button + label, fieldset > .fields + button, fieldset > .fields + .fields { margin-top: .65rem; }
+.project-actions { justify-content: start; gap: .35rem; }
+td.project-actions { min-width: 10rem; }
+td.project-actions button { margin: .15rem .25rem .15rem 0; font-size: .8rem; }
+.project-list { display: grid; gap: .45rem; list-style: none; padding-left: 0; margin: .65rem 0 0; }
+.project-list li { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .7rem; }
+.project-list small { color: var(--subtle); }
+#project-heading, #run-identity, #revision-summary, #workspace-status, #profile-current { overflow-wrap: anywhere; }
+#run-decision, #revision-summary { margin-block: .35rem; }
+#profile-preview { background: #eaf1e9; padding: .65rem; margin-block: .6rem; border-radius: .4rem; }
+@media (max-width: 56rem) { .project-layout { grid-template-columns: 1fr; } }
