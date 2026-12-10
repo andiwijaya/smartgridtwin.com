@@ -385,3 +385,4 @@ new ResizeObserver(([entry]) => {
   if (width !== chartWidth && width > 0 && runs) renderChart(runs.reference, runs.alternative);
   chartWidth = width;
 }).observe(get('study-chart'));
+get('run-comparison').disabled = false;

@@ -93,6 +93,23 @@ async function exportRoundTrip(page, context) {
 
 try {
   if (evidence) await mkdir(evidence, {recursive: true});
+  if (!target) {
+    const delayed = await browser.newContext();
+    await configure(delayed);
+    let ready;
+    const resume = new Promise(resolve => { ready = resolve; });
+    await delayed.route('**/engineering/study-*.js', async route => {
+      await resume;
+      await route.fallback();
+    });
+    const startup = await delayed.newPage();
+    await startup.goto(pageUrl('/studi/ev-baterai/'), {waitUntil: 'commit'});
+    await runButton(startup).waitFor();
+    assert.ok(await runButton(startup).isDisabled());
+    ready();
+    await run(startup);
+    await delayed.close();
+  }
   for (const [name, width, height] of [['desktop', 1360, 900], ['tablet', 768, 1024], ['portrait', 390, 844], ['narrow', 360, 800]]) {
     const context = await browser.newContext({viewport: {width, height}, reducedMotion: 'reduce', acceptDownloads: true});
     await configure(context);
