@@ -300,11 +300,12 @@ async function exerciseHomepage(context) {
     await page.getByRole('button', {name: 'Jalankan perbandingan'}).waitFor();
     await page.goto(home);
     await link('Mainkan simulasi jaringan').click();
-    assert.equal(new URL(page.url()).pathname, '/play/');
+    await page.waitForURL(new URL('/play/', origin).href);
     await page.locator('#map-viewport[data-renderer]:not([data-renderer="unavailable"])').waitFor();
     await page.getByRole('button', {name: '2×', exact: true}).click();
     await page.goto(home);
     await link('Mainkan simulasi jaringan').click();
+    await page.waitForURL(new URL('/play/', origin).href);
     await page.locator('[data-speed="2"][aria-pressed="true"]').waitFor();
     await page.goto(home);
     await link('Coba misi 4 menit').click();
@@ -328,7 +329,7 @@ async function exerciseHomepage(context) {
     ];
     for (const [label, path, title] of destinations) {
       await link(label).click();
-      assert.equal(new URL(page.url()).pathname, path);
+      await page.waitForURL(new URL(path, origin).href);
       assert.match(await page.getByRole('heading', {level: 1}).innerText(), title);
       await page.goBack();
     }
