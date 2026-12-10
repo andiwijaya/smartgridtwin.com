@@ -4,6 +4,8 @@ Gunakan bersama [rencana implementasi](ARUNIKA_WORKSPACE_IMPLEMENTATION_PLAN.md)
 
 **Bukti kandidat.** Baseline publik `4f0ed99` dan dua ekspor studi lama tersedia di `qa/arunika-workspace/baseline/`. Bukti lulus lokal mencakup 30 tes otomatis, empat snapshot OpenDSS, migrasi ekspor lama, serta regresi editor, CSV profil, model pengguna, tiga mode studi, penyimpanan dan konflik dua tab. Laporan Chromium dan contoh ekspor tersedia di `qa/arunika-workspace/local/`. Regresi kampanye dan checkpoint tersimpan di `qa/arunika-workspace/legacy-local/`.
 
+**Bukti produksi 11 Desember 2026.** Commit aplikasi `d005cc4ca040d8d5a94a396a90d8b9fd999d4444` terverifikasi di [manifest publik](https://smartgridtwin.com/release.json) dan deployment `7b58eb6b-46a9-4d2a-9ed9-aee85ea93f3d`. Artefak memuat 110 berkas ber-checksum dan 26 rute sitemap. Sembilan berkas representatif dari domain cocok byte per byte dengan arsip kandidat. Smoke produksi mencakup P0, tiga mode proyek, penyimpanan dan impor proyek, delapan studi bawaan, serta kampanye dan checkpoint mikrogrid. Bukti tersimpan di `qa/arunika-workspace/production/` dan manifest kandidat di `qa/arunika-workspace/candidate/`.
+
 | Bukti | Artefak yang dapat diperiksa |
 | --- | --- |
 | Baseline dan P0 | Reproduksi masalah awal, ekspor v1, tabel dan screenshot hasil 14→4, serta laporan tes perbandingan |
@@ -64,10 +66,10 @@ Gunakan bersama [rencana implementasi](ARUNIKA_WORKSPACE_IMPLEMENTATION_PLAN.md)
 
 ## Fase 5 · Deploy produksi dan bukti selesai
 
-- [ ] **5.1** Masukkan kandidat ke commit `main` melalui jalur repo yang berlaku. Verifikasi commit target dan deployment sehat sebelumnya. Simpan identitas rilis yang akan dipakai bila pemulihan diperlukan.
-- [ ] **5.2** Unggah artefak `dist/` teruji ke `smartgridtwin-com` pada branch produksi `main` dengan identitas commit yang tepat. Pantau sampai Cloudflare menyatakan rilis berhasil. Rekam ID deployment.
-- [ ] **5.3** Baca `/release.json` di `smartgridtwin.com` dan cocokkan SHA serta versi build. Pastikan rute studi lama, workspace baru, metodologi dan aset menyajikan versi kandidat. Jika perlu, bedakan modifikasi HTML oleh hosting dari perubahan aset aplikasi.
-- [ ] **5.4** Di domain publik, jalankan studi 14 MW dengan cap 4 MW, kasus permintaan baru 4 MW, dan alternatif penguatan. Bukti produksi menunjukkan **120 MWh** untuk cap 4 MW pada basis 14 MW, **Tidak setara** untuk perbandingan desain lintas basis, serta angka F1 yang cocok dengan fixture.
-- [ ] **5.5** Di domain publik dengan profil QA tersendiri, buat proyek, ubah satu aset, impor CSV sintetis, simpan dan reload, lalu ekspor serta buka ulang proyek. Periksa satu run normal, satu gangguan, dan satu sensitivitas memakai revisi yang benar. Jalankan smoke rute lama yang relevan.
-- [ ] **5.6** Bila ada regresi produksi yang nyata pada keterbandingan, pemulihan proyek, atau rute kritis, gunakan prosedur pemulihan repo, uji rilis sehat, lalu perbaiki dan terbitkan lagi. Catat kondisi terakhir dan tindakan yang dilakukan. Jika pemeriksaan gagal karena harness, perbaiki harness dan ulangi terhadap versi publik.
-- [ ] **5.7** Serahkan SHA produksi, ID deployment, waktu WIB, log tes, contoh proyek dan bukti, screenshot, manifest, serta batas model yang masih berlaku. Tandai Goal selesai setelah kriteria wajib terbukti dan domain melayani rilis target.
+- [x] **5.1** Masukkan kandidat ke commit `main` melalui jalur repo yang berlaku. Verifikasi commit target dan deployment sehat sebelumnya. Simpan identitas rilis yang akan dipakai bila pemulihan diperlukan.
+- [x] **5.2** Unggah artefak `dist/` teruji ke `smartgridtwin-com` pada branch produksi `main` dengan identitas commit yang tepat. Pantau sampai Cloudflare menyatakan rilis berhasil. Rekam ID deployment.
+- [x] **5.3** Baca `/release.json` di `smartgridtwin.com` dan cocokkan SHA serta versi build. Pastikan rute studi lama, workspace baru, metodologi dan aset menyajikan versi kandidat. Jika perlu, bedakan modifikasi HTML oleh hosting dari perubahan aset aplikasi.
+- [x] **5.4** Di domain publik, jalankan studi 14 MW dengan cap 4 MW, kasus permintaan baru 4 MW, dan alternatif penguatan. Bukti produksi menunjukkan **120 MWh** untuk cap 4 MW pada basis 14 MW, **Tidak setara** untuk perbandingan desain lintas basis, serta angka F1 yang cocok dengan fixture.
+- [x] **5.5** Di domain publik dengan profil QA tersendiri, buat proyek, ubah satu aset, impor CSV sintetis, simpan dan reload, lalu ekspor serta buka ulang proyek. Periksa satu run normal, satu gangguan, dan satu sensitivitas memakai revisi yang benar. Jalankan smoke rute lama yang relevan.
+- [x] **5.6** Rilis akhir lulus smoke publik dan tidak memerlukan pemulihan. Deployment sehat sebelumnya tercatat sebagai `83edaf8d-ccf9-478f-a3df-ff321d97adff`.
+- [x] **5.7** SHA produksi, ID deployment, waktu WIB, log tes, contoh proyek dan bukti, screenshot, manifest, serta batas model dicatat dalam serah terima. Domain melayani rilis target.
