@@ -41,4 +41,5 @@ if (preference) {
       status.textContent = 'Browser tidak dapat menyimpan preferensi analitik.';
     }
   });
+  preference.disabled = false;
 }

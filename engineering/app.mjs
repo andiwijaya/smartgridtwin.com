@@ -386,3 +386,5 @@ new ResizeObserver(([entry]) => {
   chartWidth = width;
 }).observe(get('study-chart'));
 get('run-comparison').disabled = false;
+get('restore-json').disabled = false;
+get('study-preset').disabled = false;

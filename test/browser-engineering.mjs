@@ -106,6 +106,8 @@ try {
     await startup.goto(pageUrl('/studi/ev-baterai/'), {waitUntil: 'commit'});
     await runButton(startup).waitFor();
     assert.ok(await runButton(startup).isDisabled());
+    assert.ok(await startup.locator('#restore-json').isDisabled());
+    assert.ok(await startup.locator('#study-preset').isDisabled());
     ready();
     await run(startup);
     await delayed.close();
@@ -164,6 +166,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.dataLayer), 'undefined');
   await page.getByRole('link', {name: 'Privasi dan analitik'}).click();
   await page.getByRole('checkbox', {name: 'Aktifkan analitik studi'}).check();
+  await page.getByText('Analitik studi aktif.', {exact: true}).waitFor();
   await page.goto(pageUrl('/studi/ev-baterai/?test=private-input'));
   await checkEv(page);
   const events = await page.evaluate(() => (window.dataLayer ?? []).filter(item => item[0] === 'event').map(item => [...item].slice(1)));
