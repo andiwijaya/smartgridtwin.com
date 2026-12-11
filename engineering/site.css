@@ -117,6 +117,19 @@ td.project-actions button { margin: .15rem .25rem .15rem 0; font-size: .8rem; }
 .project-list { display: grid; gap: .45rem; list-style: none; padding-left: 0; margin: .65rem 0 0; }
 .project-list li { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .7rem; }
 .project-list small { color: var(--subtle); }
+#project-review .project-section, #review-results, #review-results section { min-width: 0; }
+#project-review .actions { flex-wrap: wrap; margin-top: .65rem; }
+#project-review table td { vertical-align: top; }
+#review-scope { padding-left: 1.25rem; }
+#review-scope li { margin-bottom: .5rem; }
+#review-scope small { display: block; color: var(--subtle); }
+#review-progress { width: min(100%, 26rem); display: block; margin: .5rem 0; }
+#review-result-identity, #review-plan-identity { overflow-wrap: anywhere; }
+@media (max-width: 32rem) {
+  #project-review, #project-review > .article-flow > .panel { padding-inline: .65rem; }
+  .review-case-table td, .review-case-table th { padding-inline: .35rem; }
+  .review-case-table button { padding-inline: .4rem; }
+}
 #project-heading, #run-identity, #revision-summary, #workspace-status, #profile-current { overflow-wrap: anywhere; }
 #run-decision, #revision-summary { margin-block: .35rem; }
 #profile-preview { background: #eaf1e9; padding: .65rem; margin-block: .6rem; border-radius: .4rem; }

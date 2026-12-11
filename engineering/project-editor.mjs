@@ -3,6 +3,8 @@ import {assetId, intervalCount, normalizeModel, projectMetrics, shortLabel} from
 import {evaluateProject, newRevision, parseProfiles, profileCsv, profilePreview, projectCsv,
   projectFileText, reopenRun, revisionById, summarizeRun} from './project-files.mjs';
 import {saveProject} from './project-storage.mjs';
+import {setupReview} from './review-editor.mjs';
+import {reviewProjectSchema} from './review-archive.mjs';
 
 const get = id => document.getElementById(id);
 const num = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 4});
@@ -28,7 +30,7 @@ function button(label, action) {
   return item;
 }
 
-export function setupProjectEditor(initial) {
+export function setupProjectEditor(initial, build) {
   let project = initial;
   let base = revisionById(project, project.activeId);
   let draft = structuredClone({model: base.model, basis: base.basis});
@@ -36,6 +38,7 @@ export function setupProjectEditor(initial) {
   let busy = false;
   let pendingProfile = null;
   let run = null;
+  let review = null;
   let profileRequest = 0;
   const editing = new Map();
   const runForm = get('project-run');
@@ -52,8 +55,9 @@ export function setupProjectEditor(initial) {
     get('open-revision').disabled = busy || dirty;
     get('project-name').disabled = busy;
     get('discard-draft').disabled = busy || !dirty;
-    get('project-run-csv').disabled = dirty || !run;
+    get('project-run-csv').disabled = dirty || !run || !!run.historical;
     get('project-run-json').disabled = dirty || !run;
+    review?.refresh();
   }
 
   async function task(action) {
@@ -215,7 +219,7 @@ export function setupProjectEditor(initial) {
       row.append(el('span', label), el('small', entry.createdAt), button('Buka bukti', () => task(async () => {
         run = await reopenRun(project, entry);
         renderRun();
-        report(`Bukti ${entry.id} dihitung ulang dari revisi arsip.`);
+        report(run.historical ? 'Ringkasan historis · belum diverifikasi ulang.' : `Bukti ${entry.id} dihitung ulang dari revisi arsip.`);
       })));
       return row;
     });
@@ -307,7 +311,7 @@ export function setupProjectEditor(initial) {
   function renderRun() {
     get('project-results').hidden = false;
     get('run-heading').textContent = `Hasil studi · ${run.label}`;
-    get('run-decision').textContent = run.comparison.status === 'different-basis'
+    get('run-decision').textContent = run.historical ? 'Ringkasan historis · belum diverifikasi ulang.' : run.comparison.status === 'different-basis'
       ? 'Tidak setara untuk keputusan desain. Hasil tiap basis tersedia sebagai analisis skenario.'
       : `Keputusan alternatif · ${verdict[run.comparison.verdict] ?? verdict.unknown}.`;
     get('run-identity').textContent = `Acuan ${revisionById(project, run.referenceId).label} (${run.referenceIdentity.basisSha256.slice(0, 12)}) · alternatif ${revisionById(project, run.alternativeId).label} (${run.alternativeIdentity.basisSha256.slice(0, 12)}) · ${run.solverVersion}. Waktu hasil dalam UTC.`;
@@ -320,7 +324,7 @@ export function setupProjectEditor(initial) {
       for (const [name, item] of [['reference', run.reference], ['alternative', run.alternative]]) {
         const metric = item.metrics[key];
         const cell = el('td', numberText(metric?.value, unit));
-        if (Number.isFinite(metric?.minute)) {
+        if (!run.historical && Number.isFinite(metric?.minute)) {
           const clock = new Date(Date.parse(item.basis.start) + metric.minute * 60_000).toISOString().slice(11, 16);
           const trigger = button(`${metric.asset ?? 'Jaringan'} · ${clock} UTC`, () => {
             get('detail-variant').value = name;
@@ -454,9 +458,20 @@ export function setupProjectEditor(initial) {
   });
   get('detail-variant').addEventListener('change', () => { renderDetails(); renderRunTree(); });
   for (const id of ['detail-asset', 'detail-interval']) get(id).addEventListener('change', renderDetails);
+  get('review-jump').addEventListener('click', event => {
+    event.preventDefault();
+    get('project-review').scrollIntoView();
+    get('review-heading').setAttribute('tabindex', '-1');
+    get('review-heading').focus();
+  });
   window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = true; } });
   openRevision(base.id);
   for (const fieldset of root.querySelectorAll('fieldset')) fieldset.disabled = false;
+  review = setupReview({build, task, state: () => ({project, revision: base, locked: busy || dirty}), persist: async updates => {
+    const candidate = {reviewPlans: [], reviewDatasets: [], reviews: [], ...project, ...updates, schema: reviewProjectSchema};
+    projectFileText(candidate);
+    project = await saveProject(candidate, project.generation);
+  }});
   canRun();
   root.hidden = false;
 }

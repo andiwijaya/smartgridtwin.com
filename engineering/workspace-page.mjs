@@ -1,10 +1,12 @@
+import {reviewPage} from './review-page.mjs';
+
 export const launcher = `<section class="page-intro"><h1>Workspace engineering</h1><p>Buat proyek radial dari model Arunika. Ubah jaringan, pasang profil beban 15 menit, dan jalankan studi pada revisi yang bisa dibuka kembali.</p></section>
   <section class="panel project-launch" data-workspace="launcher" aria-labelledby="projects-heading">
     <h2 id="projects-heading">Proyek lokal Arunika</h2>
     <form id="new-project"><fieldset id="launcher-controls" disabled><label for="new-name">Nama proyek<input id="new-name" required maxlength="120" value="Proyek Arunika"></label>
       <button class="primary" type="submit">Duplikat Arunika</button>
       <label for="import-project">Buka proyek dari berkas sebagai salinan<input id="import-project" type="file" accept="application/json,.json"></label>
-    </fieldset></form><p id="workspace-status" class="feedback" role="status"></p><ul id="project-list" class="project-list"></ul>
+    </fieldset></form><p>Berkas dapat berupa proyek Arunika atau paket review JSON.</p><p id="workspace-status" class="feedback" role="status"></p><ul id="project-list" class="project-list"></ul>
     <noscript><p>Proyek lokal memerlukan JavaScript. Tautan kasus studi tersedia di bawah.</p></noscript>
   </section>`;
 
@@ -19,12 +21,12 @@ function collection(kind, title, note, columns, form) {
 const identity = (kind) => `<label>ID<input name="id" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}" aria-label="ID ${kind}"></label>
   <label>Nama<input name="label" required maxlength="120" aria-label="Nama ${kind}"></label>`;
 
-export const editor = `<div data-workspace="editor"><section class="page-intro"><a class="back-link" href="/workspace/">← Daftar proyek</a><h1 id="project-heading">Proyek Arunika</h1><p>Model radial seimbang dengan satu sumber kaku. Semua proyek, profil, dan bukti disimpan di perangkat ini.</p><p id="workspace-status" role="status"></p></section>
+export const editor = build => `<div data-workspace="editor" data-build="${build}"><section class="page-intro"><a class="back-link" href="/workspace/">← Daftar proyek</a><h1 id="project-heading">Proyek Arunika</h1><p>Model radial seimbang dengan satu sumber kaku. Semua proyek, profil, dan bukti disimpan di perangkat ini.</p><p id="workspace-status" role="status"></p></section>
   <noscript><p>Penyunting proyek memerlukan JavaScript.</p></noscript>
   <div id="project-editor" hidden>
     <section class="panel" aria-labelledby="revision-title"><h2 id="revision-title">Revisi proyek</h2>
       <div class="fields"><label>Revisi yang dibuka<select id="open-revision"></select></label><label>Nama proyek<input id="project-name" required maxlength="120"></label></div>
-      <p id="revision-summary"></p><form id="revision-form"><fieldset disabled><label>Nama revisi baru<input id="revision-name" required maxlength="120" value="Revisi jaringan"></label>
+      <p id="revision-summary"></p><p><a href="#project-review" id="review-jump">Ke rencana uji dan review P2</a></p><form id="revision-form"><fieldset disabled><label>Nama revisi baru<input id="revision-name" required maxlength="120" value="Revisi jaringan"></label>
         <div class="actions project-actions"><button class="primary" type="submit">Simpan revisi</button><button type="button" id="discard-draft" disabled>Buang perubahan draf</button><button type="button" id="download-project">Ekspor proyek JSON</button></div></fieldset></form>
     </section>
     <div class="project-layout">
@@ -78,4 +80,5 @@ export const editor = `<div data-workspace="editor"><section class="page-intro">
       <label>Interval<select id="detail-interval"></select></label></div><p>Diagram revisi yang dihitung</p><ul class="line-diagram" id="run-tree"></ul><div class="table-wrap detail-wrap" tabindex="0" role="region" aria-label="Data aset dan interval"><table><thead><tr id="project-detail-head"></tr></thead><tbody id="project-detail-body"></tbody></table></div></details>
     </section>
     <section class="panel"><h2>Bukti studi tersimpan</h2><ul id="archive-list" class="project-list"></ul></section>
+    ${reviewPage}
   </div></div>`;

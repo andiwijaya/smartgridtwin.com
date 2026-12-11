@@ -58,7 +58,12 @@ export function saveProject(project, expectedGeneration) {
         return;
       }
       const saved = {...project, generation: (expectedGeneration ?? 0) + 1};
+    try {
       store.put(saved);
+    } catch (error) {
+      abort(error);
+      return;
+    }
       finish(saved);
     };
   });

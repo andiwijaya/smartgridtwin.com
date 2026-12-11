@@ -57,7 +57,7 @@ if (root.dataset.workspace === 'launcher') {
     const file = event.currentTarget.files[0];
     if (!file) return;
     controls.disabled = true;
-    status.textContent = 'Memeriksa revisi dan menghitung ulang bukti proyek…';
+    status.textContent = 'Memeriksa revisi dan integritas paket atau bukti proyek…';
     try {
       if (file.size > 20_000_000) throw new RangeError('Berkas proyek melebihi batas 20 MB.');
       await launch(await importProject(await file.text()));
@@ -76,7 +76,7 @@ if (root.dataset.workspace === 'launcher') {
     const id = assetId(location.hash.slice(1));
     const project = await openProject(id);
     if (!project) throw new RangeError('Proyek ini belum ada di perangkat. Buka proyek dari berkas atau duplikat Arunika.');
-    setupProjectEditor(project);
+    setupProjectEditor(project, root.dataset.build);
   } catch (error) {
     status.textContent = error.message;
   }

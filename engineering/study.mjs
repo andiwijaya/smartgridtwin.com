@@ -1,5 +1,14 @@
 export const evidenceSchema = 'smartgridtwin-study/2';
 
+export function csvRecords(text) {
+  return text.replace(/^\uFEFF/, '').trimEnd().split(/\r\n|\r|\n/).map((line, index) => {
+    const pieces = line.match(/(?:"(?:[^"\r\n]|"")*"|[^,\"]*)(?:,|$)/g) ?? [];
+    if (pieces.join('') !== line) throw new RangeError(`Baris ${index + 1}: format CSV tidak sah.`);
+    if (pieces.at(-1) === '' && !line.endsWith(',')) pieces.pop();
+    return pieces.map(value => value.replace(/,$/, '').replace(/^"(.*)"$/, '$1').replaceAll('""', '"').trim());
+  });
+}
+
 export function normalizeInput(study, raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new TypeError('Konfigurasi studi tidak valid.');
   return Object.fromEntries(study.fields.map(field => {

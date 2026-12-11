@@ -4,6 +4,8 @@
 
 Arunika projects are stored locally in the browser. Duplicate the template, save model revisions, and use the same revision for normal operation, a one-asset outage, or load sensitivity. Export a project JSON to reopen it as a copy, and export a run JSON or CSV to share results. Profile CSV uses `timestamp,load_id,p_kw,q_kvar`, with an explicit ISO 8601 offset and 96 quarter-hour intervals per load. When demand changes, start a new comparison basis. A design comparison requires equivalent profiles, horizon, and acceptance criteria.
 
+In the project editor, open **Rencana uji dan review P2** to version acceptance criteria, screen all in-scope branches one at a time, and compare local voltage/current observations with simulation. Import a review JSON from the workspace launcher to inspect its captured results and provenance. Replaying a package makes a new run. Observation CSV uses `timestamp,asset_id,metric,value,unit`; timestamps must match the 15-minute grid. See the [methodology](https://smartgridtwin.com/metodologi/#review-arunika) and the [P2 acceptance checklist](ARUNIKA_P2_CHECKLIST.md).
+
 SmartGridTwin.com hosts a 3D grid simulator at `/play/` and its illustrated guide at `/tutorial/`. The original EV and battery microgrid simulator is available at `/microgrid/`. Existing microgrid checkpoints are stored per browser origin and can be reopened at the new route.
 
 `/solar-lab/` is a separate 24-hour residential off-grid mission with a fixed solar and battery system and direct TV load control. Its illustrated guide is at `/solar-lab/tutorial/`. See [the Solar Lab checklist](SOLAR_LAB_CHECKLIST.md) for scope and phased development.
@@ -24,6 +26,7 @@ Production deploys use the tested `dist` artifact for a `main` commit. Upload th
 - Run `npm run test:analytics` after building to check the four homepage play links against a local copy of the site with a simulated Google tag.
 - Run `npm run test:engineering` after building. By default it verifies `dist/` through browser request routing. Set `SMARTGRID_ENGINEERING_URL` to verify an HTTP preview or production site. Set `SMARTGRID_QA_EVIDENCE` to save responsive screenshots, CSV/JSON files, and the browser report.
 - Run `npm run test:workspace` after building. It exercises the locked Arunika demand, old evidence migration, project editing, CSV import, saved studies, export/restore, and concurrent tab edits. It uses the same browser and evidence settings as `test:engineering`.
+- Run `npm run test:review` after building to verify the review workflow, acceptance rules, N-1 case results, observation coverage, and archive opening in a clean profile. It uses the same browser and evidence settings as `test:engineering`. Set `SMARTGRID_P2_P1_FIXTURE` to a captured P1 project JSON to verify migration of production evidence.
 - Run `node --test tests/simulation.test.mjs` to check the new grid simulation without installing dependencies.
 - The microgrid build requires access to `@andiwijaya/common-engine@0.3.0` on GitHub Packages. Private CI uses a read-only package token.
 - Run `npm run test:browser` to check the microgrid, with `SMARTGRID_QA_PLAYWRIGHT` pointing to an installed Playwright module if needed. `SMARTGRID_QA_URL` and `SMARTGRID_SMOKE_URL` select a preview or production origin. A named loopback QA session starts at `/microgrid/?qa-session=smartgrid-local`.

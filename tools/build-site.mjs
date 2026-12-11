@@ -105,5 +105,5 @@ for (const [route, entry] of [
   }
   await writeFile(join(dist, route, 'index.html'), page);
 }
-await writeEngineeringSite(root, dist);
+await writeEngineeringSite(root, dist, commit);
 await writeFile(join(dist, 'release.json'), JSON.stringify({commit, engine}) + '\n');

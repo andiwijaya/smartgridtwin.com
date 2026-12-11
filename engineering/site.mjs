@@ -81,13 +81,18 @@ function methodology() {
   <p>Hasil Arunika mengikat versi solver, basis penilaian, revisi model, dan kejadian dengan SHA-256. Dua revisi desain dapat dibandingkan jika profil P/Q, identitas beban, horizon, dan kriteria setara. Perubahan kebutuhan membuat basis tersendiri. Status belum dapat dinilai menandai perhitungan atau data yang tidak lengkap.</p></section>
   <section class="panel" id="workspace-arunika"><h2>Proyek radial Arunika</h2><p>Workspace memakai model seimbang dengan satu sumber dan trafo impedansi seri yang dirujuk ke basis tegangan yang sama. CSV profil memakai P dalam kW, Q dalam kvar, dan 96 interval 15 menit per beban. Q positif menandai kebutuhan induktif. Profil dan hasil proyek disimpan di browser.</p>
   <p>Loading dan energi tidak terlayani dinilai terpisah. Angka energi yang terlayani berasal dari asumsi model dan setpoint layanan yang dipilih. Jika loading melewati rating, keputusan tetap melanggar batas jaringan walaupun ENS pada run tersebut nol. Saat suatu aset dibuka, kebutuhan di hilir tetap diperhitungkan.</p><a href="/workspace/">Buka workspace proyek</a></section>
+  <section class="panel" id="review-arunika"><h2>Review dan penerimaan Arunika</h2>
+  <p>Rencana uji berversi mengikat kriteria, sumber bukti, jendela waktu dan aset. Hasil simulasi dan pengukuran dievaluasi dengan nilai sebelum pembulatan. Cakupan bukti wajib yang belum lengkap menahan status memenuhi. Paket review menyimpan snapshot, versi aplikasi, solver, evaluator, input dan hasil. SHA-256 memeriksa integritas paket. Membuka arsip menampilkan hasil yang ditangkap saat pengujian.</p>
+  <p>Screening N-1 membuka satu feeder atau trafo ekuivalen pada jendela 15 menit-aligned. Rekam kasus yang dikecualikan dan alasan. Gunakan hasil sesuai cakupan yang diuji. Model memakai satu sumber tetap dan tanpa alih pasokan, proteksi, maupun analisis hubung singkat.</p>
+  <p>CSV observasi mencatat tegangan line-to-line RMS (V atau kV) dan arus RMS ekuivalen (A atau kA). Timestamp ber-offset dipasangkan tepat pada grid UTC 15 menit. Nilai residual menghitung pengukuran dikurangi simulasi. Dataset, nilai, dan sumbernya tetap di perangkat. Pembandingan dengan observasi mendukung review perencanaan. Kalibrasi lapangan memerlukan pekerjaan validasi tersendiri.</p>
+  <a href="/workspace/">Buka workspace proyek Arunika</a></section>
   <section class="panel" id="verifikasi-numerik"><h2>Verifikasi numerik Arunika</h2>
   <p>Versi radial 1.0.0 dibandingkan dengan OpenDSSDirect.py 0.9.4 dan DSS C-API 0.14.5. Empat snapshot seimbang mencakup tanpa beban, sambungan langsung, pembatasan beban, dan penguatan F1. Kasus menyetarakan impedansi seri, beban P/Q, dan sumber kaku.</p>
   <p>Toleransi pembanding mencakup 0,00001 p.u. untuk tegangan, 0,001 MW atau MVAr per jalur, 0,06 A, dan 0,0001 MW rugi daya. Uji analitis dan uji isolasi dijalankan terpisah.</p>
   <ul><li><a href="/engineering/validation/reference-input.json">Input dan toleransi pembanding</a></li><li><a href="/engineering/validation/opendss-reference.json">Keluaran referensi OpenDSS</a></li><li><a href="https://opendss.epri.com/PowerFlow.html">Metode acuan EPRI OpenDSS</a></li></ul></section>${notes}</div>`;
 }
 
-export async function writeEngineeringSite(root, dist) {
+export async function writeEngineeringSite(root, dist, commit) {
   const shared = join(dist, 'engineering');
   await mkdir(shared, {recursive: true});
   const stylesheet = await readFile(join(root, 'engineering/site.css'));
@@ -109,7 +114,7 @@ export async function writeEngineeringSite(root, dist) {
       `<section class="page-intro"><h1>Studi engineering</h1><p>Pilih pertanyaan, jalankan acuan dan alternatif, lalu periksa keputusan terhadap batas teknis.</p></section>${studyLinks(studies)}`],
     ['/workspace/', 'Workspace engineering', 'Buka model, periksa parameter, dan bandingkan bukti teknik.',
       `${launcher}<h2 class="workspace-catalog-title">Kasus studi bawaan</h2>${studyLinks(studies)}`, 'workspace'],
-    ['/workspace/arunika/', 'Editor proyek Arunika', 'Sunting jaringan, impor profil beban, dan bandingkan revisi proyek radial.', editor, 'workspace'],
+    ['/workspace/arunika/', 'Editor proyek Arunika', 'Sunting jaringan, uji penerimaan, dan simpan paket review proyek radial.', editor(/^[a-f0-9]{40}$/.test(commit) ? commit : 'local'), 'workspace'],
     ['/metodologi/', 'Metodologi engineering', 'Asumsi, satuan, batas dan status verifikasi model SmartGridTwin.', methodology()],
     ['/belajar/', 'Belajar sistem tenaga', 'Dasar listrik, panduan komponen, misi, dan studi terpandu berbahasa Indonesia.',
       `<section class="page-intro"><h1>Belajar sistem tenaga</h1><p>Mulai dari cara membaca satuan dan aliran energi. Terapkan konsepnya dengan mengubah satu keputusan pada satu waktu.</p></section>

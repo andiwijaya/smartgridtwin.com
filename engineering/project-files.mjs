@@ -1,14 +1,16 @@
 import {arunikaTemplate} from './arunika.mjs';
 import {assetId, hoursPerStep, intervalCount, normalizeBasis, normalizeModel, normalizeScenario, projectCriteria,
-  shortLabel, solveDay, solverVersion, stepMinutes, timestamp} from './project-model.mjs';
-import {assessRun, canonicalJson, checksum, columnNames, comparisonOf, csvValue, runIdentity} from './study.mjs';
+  scenarioBasis, shortLabel, solveDay, solverVersion, stepMinutes, timestamp} from './project-model.mjs';
+import {assessRun, canonicalJson, checksum, columnNames, comparisonOf, csvRecords, csvValue, runIdentity} from './study.mjs';
+import {projectFromReview, reviewProjectSchema, validateReviewCollections} from './review-archive.mjs';
+import {reviewSchema} from './review-run.mjs';
 
 export const projectSchema = 'smartgridtwin-project/1';
 const exportLimit = 20_000_000;
 
 export function projectFileText(project) {
   const json = JSON.stringify(project, null, 2);
-  if (json.length > exportLimit) throw new RangeError('Proyek melebihi batas ukuran berkas 20 MB.');
+  if (new TextEncoder().encode(json).length > exportLimit) throw new RangeError('Proyek melebihi batas ukuran berkas 20 MB.');
   return json;
 }
 
@@ -54,12 +56,32 @@ export function summarizeRun(run) {
 }
 
 export async function reopenRun(project, run) {
-  if (run.solverVersion !== solverVersion) throw new RangeError('Versi solver arsip berbeda. Jalankan studi baru untuk versi saat ini.');
+  if (run.schema !== 'smartgridtwin-project-run/1') throw new RangeError('Skema bukti proyek tidak dikenal.');
+  if (run.solverVersion !== solverVersion) return historicalRun(project, run);
   const fresh = await evaluateProject(project, run);
   for (const key of ['referenceIdentity', 'alternativeIdentity']) {
     if (canonicalJson(fresh[key]) !== canonicalJson(run[key])) throw new RangeError('Identitas run tidak cocok dengan revisi proyek.');
   }
   return {...fresh, id: run.id, createdAt: run.createdAt};
+}
+
+async function historicalRun(project, run) {
+  shortLabel(run.solverVersion, 'Versi solver historis');
+  if (!Array.isArray(run.summaries) || run.summaries.length !== 2) throw new RangeError('Ringkasan historis tidak sah.');
+  const results = await Promise.all(['reference', 'alternative'].map(async (side, index) => {
+    const rev = revisionById(project, run[`${side}Id`]);
+    const scenario = normalizeScenario(run[`${side}Scenario`], rev.model);
+    const basis = scenarioBasis(rev.basis, scenario);
+    const identity = await runIdentity({basis, model: rev.model, scenario});
+    if (canonicalJson(identity) !== canonicalJson(run[`${side}Identity`])) throw new RangeError('Identitas run historis tidak cocok.');
+    const entry = run.summaries[index];
+    if (!entry?.metrics || !Array.isArray(entry.criteria) || !entry.coverage ||
+        !['pass', 'fail', 'unknown'].includes(entry.verdict)) throw new RangeError('Ringkasan historis tidak sah.');
+    return {...entry, basis, scenario, rows: [], topology: [...rev.model.buses, ...rev.model.branches]};
+  }));
+  const {summaries, ...identity} = run;
+  return {...identity, historical: true, label: runLabels[results[1].scenario.type],
+    comparison: {status: 'historical', verdict: null}, reference: results[0], alternative: results[1]};
 }
 
 function dateText(input) {
@@ -68,9 +90,10 @@ function dateText(input) {
 }
 
 export async function importProject(text) {
-  if (typeof text !== 'string' || text.length > exportLimit) throw new RangeError('Berkas proyek melebihi batas 20 MB.');
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > exportLimit) throw new RangeError('Berkas proyek melebihi batas 20 MB.');
   const raw = JSON.parse(text);
-  if (raw?.schema !== projectSchema) throw new RangeError('Skema berkas proyek belum didukung.');
+  if (raw?.schema === reviewSchema) return projectFromReview(raw);
+  if (![projectSchema, reviewProjectSchema].includes(raw?.schema)) throw new RangeError('Skema berkas proyek belum didukung.');
   if (!Array.isArray(raw.revisions) || !raw.revisions.length || raw.revisions.length > 100 || !Array.isArray(raw.runs) || raw.runs.length > 100) {
     throw new RangeError('Gunakan proyek dengan 1–100 revisi dan paling banyak 100 bukti.');
   }
@@ -84,15 +107,16 @@ export async function importProject(text) {
     if (canonicalJson(normalized.identity) !== canonicalJson(entry.identity)) throw new RangeError(`Identitas revisi ${entry.label} tidak cocok.`);
     revisions.push({...normalized, id, createdAt: dateText(entry.createdAt)});
   }
-  const project = {schema: projectSchema, id: crypto.randomUUID(), name: shortLabel(raw.name, 'Nama proyek'), origin: shortLabel(raw.origin, 'Asal proyek'),
+  const project = {schema: raw.schema, id: crypto.randomUUID(), name: shortLabel(raw.name, 'Nama proyek'), origin: shortLabel(raw.origin, 'Asal proyek'),
     copiedFrom: raw.id, generation: 0, activeId: assetId(raw.activeId), revisions, runs: []};
   revisionById(project, project.activeId);
   for (const entry of raw.runs) {
     const id = assetId(entry.id);
     if (project.runs.some(run => run.id === id)) throw new RangeError(`ID bukti ${id} ganda.`);
-    // Recompute all results rather than accepting verdicts from the file.
+    // Recompute compatible results. The historical path only exposes the stored summary with its provenance.
     project.runs.push(summarizeRun(await reopenRun(project, {...entry, id, createdAt: dateText(entry.createdAt)})));
   }
+  if (raw.schema === reviewProjectSchema) Object.assign(project, await validateReviewCollections(raw, project));
   return project;
 }
 
@@ -106,16 +130,6 @@ export function projectCsv(project, run) {
       identity.modelSha256, identity.scenarioSha256, run.comparison.status, ...names.map(key => row[key])].map(csvValue).join(','));
   }
   return `${lines.join('\r\n')}\r\n`;
-}
-
-// A cell can be quoted, including escaped double quotes. Each data record has exactly four cells.
-function csvRecords(text) {
-  return text.replace(/^\uFEFF/, '').trimEnd().split(/\r\n|\r|\n/).map((line, index) => {
-    const pieces = line.match(/(?:"(?:[^"\r\n]|"")*"|[^,\"]*)(?:,|$)/g) ?? [];
-    if (pieces.join('') !== line) throw new RangeError(`Baris ${index + 1}: format CSV tidak sah.`);
-    if (pieces.at(-1) === '' && !line.endsWith(',')) pieces.pop();
-    return pieces.map(value => value.replace(/,$/, '').replace(/^"(.*)"$/, '$1').replaceAll('""', '"').trim());
-  });
 }
 
 export function parseProfiles(text, model, prior, name) {
