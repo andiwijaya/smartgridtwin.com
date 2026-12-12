@@ -76,6 +76,7 @@ export function validate(input){
   const map=new Map(links.map(s=>[s.id,s]));
   for(const l of links){
     newId(l.id);bus(l.bus);
+    requireThat(typeof l.criticalOnly==='boolean'&&typeof l.dependsOn==='string','Periksa aturan transfer');
     for(const k of ['limit','sourceMVA','ratingMVA'])range(l[k],.000001,1e5,k);
     for(const k of ['rOhm','xOhm','priorMW','priority'])range(l[k],0,1e5,k);
     range(l.priorMvar,-1e5,1e5,'Beban awal Q');range(l.delay,0,86400,'Tunda detik',true);
@@ -102,6 +103,7 @@ export function validate(input){
     requireThat(model.branches.some(x=>x.id===event.asset),'Gangguan tidak dikenal');
   }
   range(policy.exportMW,0,1e6,'Ekspor');range(policy.curtailMWh,0,1e6,'Pemangkasan');
+  requireThat(typeof policy.curtail==='boolean'&&typeof b.enabled==='boolean','Mode operasi salah');
   if(input.cost){range(input.cost.amount,0,1e15,'Biaya');range(input.cost.year,1900,3000,'Tahun',true);requireThat(/^[A-Z]{3}$/.test(input.cost.currency),'Mata uang')}
   return input;
 }

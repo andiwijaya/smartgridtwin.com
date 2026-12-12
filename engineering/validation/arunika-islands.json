@@ -1,0 +1,60 @@
+{
+  "engine": "DSS C-API Library version 0.14.5 revision 87d85c2622c8281b92255335bc7c09b11191b21d based on OpenDSS SVN 3723 [FPC 3.2.2] (64-bit build) MVMULT INCREMENTAL_Y CONTEXT_API PM 20240329033747; License Status: Open \nDSS-Python version: 0.15.7\nOpenDSSDirect.py version: 0.9.4",
+  "baseKV": 20,
+  "seriesOhm": [
+    0.1,
+    0.2
+  ],
+  "cityMW": 19,
+  "plantMW": 14,
+  "reverseTime": "10:00 WIB",
+  "reverse": {
+    "solarMW": 34,
+    "receiving": null,
+    "loadingPct": {
+      "F-KOTA": 70.3576702895321,
+      "F-PABRIK": 103.39734932727357,
+      "F1": 22.11980969656245,
+      "T1": 22.11980969656386
+    },
+    "amps": 255.41756165468874
+  },
+  "islands": [
+    {
+      "solarMW": 0,
+      "receiving": [
+        20,
+        0.98,
+        25
+      ],
+      "loadingPct": {
+        "tie": 82.21820804610557
+      },
+      "amps": 593.3588068463464
+    },
+    {
+      "solarMW": 0,
+      "receiving": [
+        7,
+        0.95,
+        20
+      ],
+      "loadingPct": {
+        "tie": 36.94974618854436
+      },
+      "amps": 213.32945908444438
+    },
+    {
+      "solarMW": 0,
+      "receiving": [
+        14,
+        0.95,
+        20
+      ],
+      "loadingPct": {
+        "tie": 74.11796723789573
+      },
+      "amps": 427.9202833658697
+    }
+  ]
+}

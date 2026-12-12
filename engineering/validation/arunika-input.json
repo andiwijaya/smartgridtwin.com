@@ -1,0 +1,88 @@
+{
+  "input": {
+    "design": {
+      "model": {
+        "source": "Sumber",
+        "sourcePu": 1,
+        "baseKV": 20,
+        "baseMVA": 40,
+        "buses": [
+          {
+            "id": "Gardu",
+            "label": "Bus"
+          },
+          {
+            "id": "Kota",
+            "label": "Bus"
+          },
+          {
+            "id": "Pabrik",
+            "label": "Bus"
+          },
+          {
+            "id": "Percabangan",
+            "label": "Bus"
+          },
+          {
+            "id": "Sumber",
+            "label": "Bus"
+          }
+        ],
+        "branches": [
+          {
+            "id": "F-KOTA",
+            "label": "Feeder kota",
+            "from": "Percabangan",
+            "to": "Kota",
+            "kind": "feeder",
+            "rOhm": 0.08,
+            "xOhm": 0.13,
+            "ratingMVA": 28
+          },
+          {
+            "id": "F-PABRIK",
+            "label": "Feeder pabrik",
+            "from": "Percabangan",
+            "to": "Pabrik",
+            "kind": "feeder",
+            "rOhm": 0.09,
+            "xOhm": 0.12,
+            "ratingMVA": 20
+          },
+          {
+            "id": "F1",
+            "label": "Feeder bersama",
+            "from": "Gardu",
+            "to": "Percabangan",
+            "kind": "feeder",
+            "rOhm": 0.07,
+            "xOhm": 0.15,
+            "ratingMVA": 40
+          },
+          {
+            "id": "T1",
+            "label": "Trafo ekuivalen",
+            "from": "Sumber",
+            "to": "Gardu",
+            "kind": "transformer",
+            "rOhm": 0.08,
+            "xOhm": 0.35,
+            "ratingMVA": 40
+          }
+        ],
+        "loads": [
+          {
+            "id": "KOTA-BEBAN",
+            "bus": "Kota",
+            "label": "Beban kota"
+          },
+          {
+            "id": "PABRIK-BEBAN",
+            "bus": "Pabrik",
+            "label": "Beban pabrik"
+          }
+        ]
+      }
+    }
+  }
+}
