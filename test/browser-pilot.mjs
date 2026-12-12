@@ -293,7 +293,11 @@ async function exerciseHomepage(context) {
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(home);
-    await page.locator('.campaign img').evaluate(img => img.decode());
+    // On narrow screens the engineering case precedes the lazy-loaded campaign.
+    // Request it by scrolling as a visitor would, then verify a real decode.
+    const campaignImage = page.locator('.campaign img');
+    await campaignImage.scrollIntoViewIfNeeded();
+    await campaignImage.evaluate(img => img.decode());
     assert.match(await page.locator('.ev-preview figcaption').innerText(), /11,60[\s\S]*4,40/);
     await link('Buka studi EV').click();
     assert.equal(new URL(page.url()).pathname, '/studi/ev-baterai/');
