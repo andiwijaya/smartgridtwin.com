@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml',
+  '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml',
 };
 const port = Number(process.env.SMARTGRID_QA_PORT ?? '4192');
 
