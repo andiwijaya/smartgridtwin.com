@@ -351,6 +351,7 @@ export function setupReview({state, persist, task, build}) {
       if (!a.asset || !b.asset) return a.asset ? 1 : b.asset ? -1 : 0;
       const severity = item => item.results.alternative?.service;
       const rank = item => item.results.alternative?.coverage?.completed === item.results.alternative?.coverage?.expected && !!severity(item);
+      if (!a.numeric || !b.numeric) return Number(!!b.numeric)-Number(!!a.numeric) || a.id.localeCompare(b.id,'en');
       return Number(rank(b)) - Number(rank(a)) || (severity(b)?.criticalEns ?? 0) - (severity(a)?.criticalEns ?? 0) ||
         (severity(b)?.ens ?? 0) - (severity(a)?.ens ?? 0) || a.id.localeCompare(b.id, 'en');
     });

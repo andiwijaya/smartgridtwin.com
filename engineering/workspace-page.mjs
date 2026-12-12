@@ -21,7 +21,7 @@ function collection(kind, title, note, columns, form) {
 const identity = (kind) => `<label>ID<input name="id" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,39}" aria-label="ID ${kind}"></label>
   <label>Nama<input name="label" required maxlength="120" aria-label="Nama ${kind}"></label>`;
 
-export const editor = build => `<div data-workspace="editor" data-build="${build}"><section class="page-intro"><a class="back-link" href="/workspace/">← Daftar proyek</a><h1 id="project-heading">Proyek Arunika</h1><p>Model radial seimbang dengan satu sumber kaku. Semua proyek, profil, dan bukti disimpan di perangkat ini.</p><p id="workspace-status" role="status"></p></section>
+export const editor = build => `<div data-workspace="editor" data-build="${build}"><section class="page-intro"><a class="back-link" href="/workspace/">← Daftar proyek</a><a class="back-link" href="/workspace/perencanaan/">Studi pemulihan dan kapasitas →</a><h1 id="project-heading">Proyek Arunika</h1><p>Model radial seimbang dengan satu sumber kaku. Semua proyek, profil, dan bukti disimpan di perangkat ini.</p><p id="workspace-status" role="status"></p></section>
   <noscript><p>Penyunting proyek memerlukan JavaScript.</p></noscript>
   <div id="project-editor" hidden>
     <section class="panel" aria-labelledby="revision-title"><h2 id="revision-title">Revisi proyek</h2>

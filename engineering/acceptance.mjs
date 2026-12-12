@@ -18,7 +18,7 @@ export async function baselineVersion(raw) {
 }
 
 export function arunikaBaseline(revision) {
-  return baselineVersion({id: crypto.randomUUID(), name: 'Arunika · dasar 14 MW',
+  return baselineVersion({id: 'arunika-required-v1', name: 'Arunika · dasar 14 MW',
     reason: 'Batas awal proyek dan empat gangguan puncak', mode: 'window', start: 68, end: 76,
     assets: revision.model.branches.map(b => b.id), pending: [], rules: defaultRules(revision.basis.criteria)});
 }
@@ -34,7 +34,7 @@ export async function checkVersions(versions) {
   return versions;
 }
 
-function gap(required, selected) {
+export function gap(required, selected) {
   if (!selected) return 'dihapus dari studi';
   if (['scope','family','metric','asset'].some(key => required[key] !== selected[key])) return 'aset atau metrik berubah';
   if (required.window !== selected.window || selected.start > required.start || selected.end < required.end) return 'periode berubah';
@@ -43,12 +43,15 @@ function gap(required, selected) {
   return '';
 }
 
-export function mandatoryChecks(baseline, plan, context, result, pairs) {
-  const {scenario} = context;
+export function applicable(baseline,scenario) {
   const applies = baseline && (scenario.type === 'normal' || (baseline.assets.includes(scenario.asset) &&
     (baseline.mode === 'sweep' ? scenario.end-scenario.start === baseline.end-baseline.start :
       scenario.start === baseline.start && scenario.end === baseline.end)));
-  if (!applies) return [];
+  return applies ? baseline.rules.filter(rule=>rule.family===scenario.type) : [];
+}
+
+export function mandatoryChecks(baseline, plan, context, result, pairs) {
+  if (!applicable(baseline,context.scenario).length) return [];
   return assessRules(baseline.rules, context, result.rows, pairs).map(check => {
     const rule = baseline.rules.find(r => r.id === check.ruleId);
     const difference = gap(rule, plan.rules.find(r => r.id === rule.id));

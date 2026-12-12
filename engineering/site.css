@@ -134,3 +134,30 @@ td.project-actions button { margin: .15rem .25rem .15rem 0; font-size: .8rem; }
 #run-decision, #revision-summary { margin-block: .35rem; }
 #profile-preview { background: #eaf1e9; padding: .65rem; margin-block: .6rem; border-radius: .4rem; }
 @media (max-width: 56rem) { .project-layout { grid-template-columns: 1fr; } }
+
+#planning{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#planning .panel,#planning fieldset{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+#planning button{max-width:100%}
+#planning .table-wrap{max-height:27rem}
+#planning table{white-space:nowrap;font-variant-numeric:tabular-nums}
+#planning th{position:sticky;top:0;background:#e6efe4;z-index:1}
+#planning .jump,.diagram-p3>div{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-block:.7rem}
+#planning .jump a{font-weight:700}
+#planning .diagram-p3{padding:.45rem 1rem;border-radius:.75rem;background:#183a32;color:#edf8e8;margin-block:.6rem}
+.diagram-p3 span{padding:.35rem .65rem;border:1px solid;border-radius:.35rem;font-size:.93rem}
+.diagram-p3 .off{color:#ffcf89;border-style:dashed}
+.diagram-p3 button{color:#19372f}
+#planning #decision,#project-decision{border-left:4px solid #a46c2d;background:#fcf2e0;color:#49321a;padding:1rem}
+#planning .heat.fail{color:#732e15;background:#ffddc8}
+#planning .heat.pass{color:#144936;background:#c1eac9}
+#planning #progress{position:sticky;bottom:1rem;z-index:4;background:white;padding:.8rem;border:1px solid var(--rule)}
+#planning #progress progress{max-width:65%}
+#planning .fields{margin-block:.75rem}
+#planning .panel{scroll-margin:1rem}
+
+#planning .table-wrap table{width:max-content;min-width:100%}
+#planning .table-wrap th:first-child,#planning .table-wrap td:first-child{position:sticky;left:0;background:#f5f8ef;z-index:1}
+#planning .table-wrap th:first-child{z-index:2}
+#planning #comparison button{white-space:normal}
+#planning #comparison th,#planning #comparison td{padding:.65rem .55rem}
+@media(max-width:580px){#planning .panel{padding:.9rem}#planning .table-wrap{font-size:.85rem}#planning #comparison button{padding:.45rem .25rem}}

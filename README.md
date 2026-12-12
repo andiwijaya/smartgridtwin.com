@@ -44,3 +44,9 @@ Install `OpenDSSDirect.py==0.9.4` in a Python virtual environment and run `pytho
 - `tutorial/` — illustrated simulator guide
 - `article.html` and `styles.css` — field guide
 - `CHECKLIST.md` — scope and verification status
+
+## Arunika P2.1 / P3
+
+Use /workspace/ for local revisions and mandatory review. Open /workspace/perencanaan/ for the A/B/C example, restoration, time-series N-1 and discrete load, PV and EV studies. The example uses 96 quarter-hour intervals and independent standby supply to the critical group. Planning snapshots and immutable design copies stay on the current device. Export JSON to move them. Historical P2 projects require an explicit baseline. A missing or partial energy window has a null total.
+
+Run `npm test`, `npm run build`, and `npm run qa`. In another shell set `SMARTGRID_ENGINEERING_URL` to the preview origin, e.g. http://127.0.0.1:4192. Run `npm run test:home` and `npm run test:arunika-p3` with the same Playwright and evidence settings as test:review. For migration coverage set `SMARTGRID_P2_FIXTURE` to a synthetic project/2 JSON and `SMARTGRID_REVIEW_FIXTURE` to its original review/1 JSON. Set `SMARTGRID_P2_P1_FIXTURE` to the archived P1 project for test:review. Use a separate evidence directory per suite. On the canonical production origin add `-- --smoke` to the two new browser commands. They use direct HTTP and clean browser profiles. See [runbook](ARUNIKA_P3_GOAL.md) and [checklist](ARUNIKA_P3_CHECKLIST.md).

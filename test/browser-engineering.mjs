@@ -120,7 +120,7 @@ try {
     page.on('pageerror', error => consoleErrors.push(error.message));
     await page.goto(pageUrl('/'));
     await widthOK(page);
-    assert.match(await page.locator('figcaption').innerText(), /11,60[\s\S]*4,40/);
+    assert.match(await page.locator('.ev-preview figcaption').innerText(), /11,60[\s\S]*4,40/);
     if (evidence && ['desktop', 'portrait'].includes(name)) await page.screenshot({path: join(evidence, `home-${name}.jpg`), quality: 88, fullPage: true});
     await page.getByRole('link', {name: 'Buka studi EV'}).press('Enter');
     assert.equal(new URL(page.url()).pathname, '/studi/ev-baterai/');

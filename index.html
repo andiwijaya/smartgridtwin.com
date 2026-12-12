@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8efe2">
-  <title>SmartGridTwin · Studi Mikrogrid dan Jaringan Distribusi</title>
-  <meta name="description" content="Uji jadwal pengisian EV, baterai, dan sambungan pelanggan. Bandingkan hasil simulasi dengan batas teknis dan ekspor bukti studi.">
+  <title>SmartGridTwin · Analisis dan Perencanaan Jaringan Distribusi</title>
+  <meta name="description" content="Uji aliran daya, pemulihan beban, N-1 dan kapasitas PLTS serta EV. Bandingkan hasil simulasi dengan batas teknis dan ekspor bukti studi.">
   <link rel="canonical" href="https://smartgridtwin.com/">
-  <meta property="og:title" content="SmartGridTwin · Studi Mikrogrid dan Jaringan Distribusi">
-  <meta property="og:description" content="Bandingkan keputusan engineering dan periksa hasil simulasi terhadap batas teknis.">
+  <meta property="og:title" content="SmartGridTwin · Analisis dan Perencanaan Jaringan Distribusi">
+  <meta property="og:description" content="Bandingkan desain Arunika, gangguan N-1 dan kapasitas tambahan beban, PLTS dan EV.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://smartgridtwin.com/">
   <meta property="og:image" content="https://smartgridtwin.com/promo/tawaran-arunika.webp">
   <meta property="og:image:alt" content="PLTA Air Terjun dan Kota Arunika pada peta permainan SmartGridTwin">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23243f35'/%3E%3Cpath d='M13 34h12l7-16 6 25 6-9h8' fill='none' stroke='%23d5ea8d' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="home.css?v=10">
+  <link rel="stylesheet" href="home.css?v=11">
   <script defer src="/analytics.js"></script>
 </head>
 <body>
@@ -29,7 +29,10 @@
         <span>SmartGrid<span class="brand-twin">Twin</span></span>
       </a>
       <nav class="home-nav" aria-label="Navigasi utama">
-        <a class="header-link" href="studi/">Studi</a>
+        <a class="header-link" href="studi/">Studi jaringan</a>
+        <a class="header-link" href="#arunika">Studi kasus</a>
+        <a class="header-link" href="metodologi/#workspace-arunika">Validasi</a>
+        <a class="header-link" href="#misi-energi">Lab energi</a>
         <a class="header-link" href="workspace/">Workspace</a>
         <a class="header-link" href="metodologi/">Metodologi</a>
         <a class="header-link" href="belajar/">Belajar</a>
@@ -39,8 +42,62 @@
   <main class="shell home">
     <section class="promo engineering-intro" aria-labelledby="judul-studi">
       <div class="promo-copy">
+        <p class="eyebrow">Studi sistem tenaga · 20 kV</p>
+        <h1 id="judul-studi">Rancang dan uji <span>jaringan distribusi listrik.</span></h1>
+        <p class="intro">Periksa aliran daya, temukan batas kapasitas, dan bandingkan pemulihan beban kritis saat satu aset terputus.</p>
+        <div class="promo-actions">
+          <a class="play-link" href="workspace/">Buka Engineering Workspace <span aria-hidden="true">→</span></a>
+          <a class="guide-link" href="workspace/perencanaan/">Bandingkan desain Arunika</a>
+        </div>
+      </div>
+      <figure class="one-line">
+        <figcaption>Arunika <span>Diagram satu garis · C</span></figcaption>
+        <svg viewBox="0 0 510 274" role="img" aria-label="Sumber melewati trafo T1 dan F1 menuju Kota dan Pabrik. Jalur cadangan S2 ke beban kritis Kota melalui penghubung yang normalnya terbuka.">
+          <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#89af9b" opacity=".25"/></pattern></defs>
+          <rect width="510" height="274" fill="url(#dots)"/>
+          <g fill="none" stroke="#dbebdf" stroke-width="3">
+            <path d="M55 155H99M141 155H298M298 86V222M298 86H430M298 222H430"/>
+            <circle cx="34" cy="155" r="21"/><path d="M21 155q6-14 13 0t13 0"/>
+            <circle cx="113" cy="155" r="14"/><circle cx="127" cy="155" r="14"/>
+            <path stroke-width="7" d="M173 132v46M298 131v46M430 69v34M430 205v34"/>
+            <rect x="205" y="147" width="16" height="16" fill="#c7ed96"/>
+            <path stroke="#ffce87" stroke-dasharray="7 5" d="M202 28H313M351 28H393V86"/>
+            <path stroke="#ffce87" d="M313 28l32-16"/><circle stroke="#ffce87" cx="351" cy="28" r="3"/>
+            <circle stroke="#ffce87" cx="184" cy="28" r="18"/><path stroke="#ffce87" d="M172 28q6-13 12 0t12 0"/>
+          </g>
+          <g fill="#f4f9ee" font-size="17" font-weight="600">
+            <text x="4" y="199">Sumber</text><text x="108" y="125">T1</text><text x="205" y="125">F1</text>
+            <text x="316" y="75">F-KOTA</text><text x="307" y="209">F-PABRIK</text>
+            <text x="441" y="92">Kota</text><text x="441" y="228">Pabrik</text>
+            <text x="104" y="34" fill="#ffce87">S2</text><text x="225" y="20" fill="#ffce87">TIE</text>
+            <text x="376" y="123" fill="#c7ed96">Kritis · 20 MW</text><text x="439" y="251">14 MW</text>
+          </g>
+        </svg>
+        <div class="legend"><span>━ Jalur aktif</span><span>┄ Cadangan terbuka</span></div>
+      </figure>
+    </section>
+    <section class="network-case" id="arunika">
+      <p class="eyebrow">Studi kasus sintetis · Gangguan F1 pukul 17.00–19.00 WIB</p>
+      <h2>Mengapa penguatan F1 belum mencegah hilangnya layanan Kota?</h2>
+      <dl class="indicators">
+        <div><dt>A · Beban puncak F1</dt><dd>{{A_PEAK}}%</dd></div>
+        <div><dt>B · Setelah penguatan</dt><dd>{{B_PEAK}}%</dd></div>
+        <div><dt>B · ENS saat F1 lepas</dt><dd>{{B_ENS}} MWh</dd></div>
+        <div><dt>B · Termasuk ENS kritis</dt><dd>{{B_CRITICAL}} MWh</dd></div>
+      </dl>
+      <p>Feeder 40 MVA memenuhi batas saat normal. Ketika jalur itu terputus, Kota dan Pabrik kehilangan satu-satunya pasokan. Uji jalur kedua di desain C dan lihat berapa energi yang tetap tidak terlayani (ENS).</p>
+      <nav class="network-links" aria-label="Bandingkan alternatif"><a href="/workspace/perencanaan/#A">A · Eksisting</a><a href="/workspace/perencanaan/#B">B · Penguatan</a><a href="/workspace/perencanaan/#C">C · Cadangan</a><a href="/metodologi/#metode-p3">Periksa asumsi →</a></nav>
+    </section>
+    <nav class="study-tools" aria-label="Analisis jaringan">
+      <a href="/workspace/perencanaan/#pemulihan"><strong>Pemulihan beban ↗</strong>Uji tunda dan kapasitas cadangan.</a>
+      <a href="/workspace/perencanaan/#sapuan"><strong>Screening N-1 ↗</strong>Cari waktu gangguan terburuk.</a>
+      <a href="/workspace/perencanaan/#kapasitas"><strong>Hosting capacity ↗</strong>Hitung batas beban, PLTS dan EV.</a>
+      <a href="/workspace/perencanaan/#bukti"><strong>Arsip studi ↗</strong>Buka bukti dan ulangi pengujian.</a>
+    </nav>
+    <section class="promo campaign" aria-labelledby="judul-ev">
+      <div class="promo-copy">
         <p class="eyebrow">Studi mikrogrid dan jaringan distribusi</p>
-        <h1 id="judul-studi">Kapan waktu terbaik <span>mengisi EV?</span></h1>
+        <h2 id="judul-ev">Kapan waktu terbaik mengisi EV?</h2>
         <p class="intro">Atur jadwal pengisian, bandingkan puncak impor dengan acuan, dan periksa apakah EV tetap menerima 12 kWh.</p>
         <div class="promo-actions">
           <a class="play-link" href="studi/ev-baterai/">Buka studi EV <span aria-hidden="true">→</span></a>
@@ -128,6 +185,6 @@
       </div>
     </section>
   </main>
-  <footer class="shell home-footer"><a href="privacy/">Privasi dan analitik</a></footer>
+  <footer class="shell home-footer"><a href="microgrid/">Simulator mikrogrid</a> · <a href="privacy/">Privasi dan analitik</a></footer>
 </body>
 </html>

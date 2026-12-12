@@ -1,9 +1,9 @@
 import {assetId, normalizeBasis, normalizeModel, shortLabel} from './project-model.mjs';
 import {decisions, evaluatorVersion, metrics, normalizePlan} from './review-rules.mjs';
 import {normalizeDataset, observationMetrics} from './review-observations.mjs';
-import {acceptance, checkVersions} from './acceptance.mjs';
+import {acceptance, applicable, checkVersions, gap} from './acceptance.mjs';
 import {summaryDecision} from './review-rules.mjs';
-import {legacyReview, summarizeCases, caseComparison, prepareReview, reviewSchema, reviewSides} from './review-run.mjs';
+import {numericComparison, legacyReview, summarizeCases, caseComparison, prepareReview, reviewSchema, reviewSides} from './review-run.mjs';
 import {canonicalJson, checksum, csvValue} from './study.mjs';
 
 export const reviewProjectSchema = 'smartgridtwin-project/3';
@@ -71,13 +71,26 @@ export async function verifyReview(record) {
       if (current) {
         const {mandatory, service, coverage} = result;
         const incomplete = coverage.completed < coverage.expected;
+        const family=item.asset?'outage':'normal';
+        const applicableRules=applicable(record.input.baseline,{type:family,asset:item.asset,start:item.start,end:item.end});
+        if(!same(mandatory.map(r=>r.ruleId),applicableRules.map(r=>r.id)) ||
+            !Number.isInteger(service.covered) || service.covered<0 || service.covered>service.expected ||
+            service.expected!==(item.asset?item.end-item.start:96) ||
+            mandatory.some((m,i)=>m.difference!==gap(applicableRules[i],plans[side].rules.find(r=>r.id===m.ruleId)) ||
+              m.pending!==record.input.baseline.pending.includes(m.ruleId))) throw new RangeError('Syarat paket atau cakupan tidak cocok.');
         if (!Array.isArray(mandatory) || result.projectStatus !== summaryDecision(mandatory) ||
             result.status !== summaryDecision([...result.assessments, ...(incomplete ? [{status:'unknown'}] : [])]) ||
             (service.covered < service.expected ? service.ens !== null || service.criticalEns !== null :
               !Number.isFinite(service.ens) || !Number.isFinite(service.criticalEns))) throw new RangeError('Keputusan atau cakupan paket tidak konsisten.');
         for (const assessment of [...mandatory, ...result.assessments]) {
+          const rule=(mandatory.includes(assessment)?applicableRules:plans[side].rules).find(r=>r.id===assessment.ruleId);
+          if(!rule) throw new RangeError('Aturan paket tidak ditemukan.');
           const parts = [assessment.simulation, assessment.measured, assessment.agreement].filter(Boolean);
           for (const part of parts) {
+            const measured=part.value??part.subtotal;
+            const margin=measured==null?null:(rule.limit-measured)*(metrics[rule.metric].operator==='≤'?1:-1);
+            if (part.limit!==rule.limit || part.margin!==margin || !Number.isInteger(part.covered) ||
+                part.covered<0 || part.covered>part.expected || (part.covered>0&&!Number.isFinite(measured))) throw new RangeError('Nilai atau margin tidak konsisten.');
             const expected = part.margin < 0 ? 'fail' : part.covered === part.expected && part.expected > 0 ? 'pass' : 'unknown';
             if (part.status !== expected) throw new RangeError('Margin tidak cocok dengan keputusan.');
           }
@@ -99,6 +112,7 @@ export async function verifyReview(record) {
         throw new RangeError('Rujukan observasi kasus hilang.');
       }
     }
+    if(current && item.numeric!==numericComparison(item)) throw new RangeError('Status pembandingan tidak cocok.');
   }
   for (const side of reviewSides) {
     if (current && (!same(record.summary[side], summarizeCases(record.cases, side)) ||

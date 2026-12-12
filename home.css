@@ -208,3 +208,25 @@ h1 span { display: block; color: #38634d; }
   .brand { gap: 6px; font-size: 17px; }
   .brand svg { width: 27px; height: 27px; }
 }
+
+.one-line{margin:0;padding:clamp(14px,2vw,28px);background:#163a33;color:#f3faeb;border-radius:18px;box-shadow:0 14px 25px #193d3212}
+.one-line svg{display:block;width:100%;margin-block:12px}
+.one-line figcaption,.legend{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.one-line figcaption{font-weight:750;font-size:1.2rem;border-bottom:1px solid #4a675d;padding-bottom:14px}
+.one-line figcaption span,.legend{font-size:.9rem;font-weight:500;color:#d9e7dc}
+.legend span+span{color:#ffce87}
+.network-case{padding-block:clamp(20px,3vw,38px);border-block:1px solid #b9c9bd}
+.network-case h2{margin:.3em 0;font-size:clamp(1.6rem,3vw,2.7rem);letter-spacing:-.045em;line-height:1.12;max-width:34ch}
+.network-case p:not(.eyebrow){line-height:1.6;max-width:84ch;color:#345744}
+.indicators,.study-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
+.indicators div{border-left:3px solid #669878;padding-left:1rem}
+.indicators div:first-child{border-color:#b55232}
+.indicators dt{font-size:.93rem}
+.indicators dd{margin:0;font-size:clamp(1.5rem,3vw,2.6rem);font-variant-numeric:tabular-nums;font-weight:720;letter-spacing:-.045em}
+.network-links{display:flex;flex-wrap:wrap;gap:1rem}
+.network-links a,.study-tools a{color:#204c40;font-weight:700;text-underline-offset:4px}
+.study-tools a{background:#ffffff96;border-radius:10px;font-size:.95rem;text-decoration:none;padding:1.1rem;font-weight:450;line-height:1.5}
+.study-tools strong{display:block;margin-bottom:.35rem;font-size:1.02rem}
+.study-tools a:hover{background:#d9e9ce}
+@media(max-width:1000px){.indicators,.study-tools{grid-template-columns:1fr 1fr}.home-nav{gap:0 14px}.header-inner{flex-wrap:wrap;padding-block:9px}}
+@media(max-width:550px){.study-tools{grid-template-columns:1fr}.indicators div{padding-left:.55rem}.indicators dt{font-size:.85rem}.home-nav a{font-size:.82rem}.header-inner{gap:4px}.legend{font-size:.78rem}}

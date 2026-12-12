@@ -120,6 +120,14 @@ export function summarizeCases(cases, side) {
   return {...counts, status: summaryDecision(results)};
 }
 
+export function numericComparison(item){
+  return item.comparison.status === 'comparable' && reviewSides.every(side => {
+    const r=item.results[side];
+    return !!r && r.coverage.completed===r.coverage.expected && r.service.ens!==null &&
+      r.measurement!=='unknown' && !r.mandatory.some(v=>v.status==='unknown');
+  });
+}
+
 export async function runReview(project, request, {build, replayOf = null, onProgress = () => {}, signal} = {}) {
   const prepared = prepareReview(project, request);
   const cases = prepared.cases.map(item => ({...item, comparison: caseComparison(prepared, item), results: {}}));
@@ -143,10 +151,7 @@ export async function runReview(project, request, {build, replayOf = null, onPro
   const cancelled = completed < steps.length;
   const differences = cases.filter(item => item.comparison.status !== 'comparable' && item.comparison.status !== 'excluded');
   for (const item of cases) {
-    item.numeric = item.comparison.status === 'comparable' && reviewSides.every(side => {
-      const r = item.results[side];
-      return r && r.coverage.completed === r.coverage.expected && r.service.ens !== null && r.measurement !== 'unknown';
-    });
+    item.numeric = numericComparison(item);
   }
   const input = {baseline: prepared.baseline, request: prepared.request, revisions: prepared.revisions, plans: prepared.plans, datasets: prepared.datasets};
   const record = {schema: reviewSchema, id: crypto.randomUUID(), createdAt: new Date().toISOString(),

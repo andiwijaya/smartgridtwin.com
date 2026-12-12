@@ -14,6 +14,8 @@
     "test:analytics": "node test/browser-analytics.mjs",
     "test:engineering": "node test/browser-engineering.mjs",
     "test:workspace": "node test/browser-workspace.mjs",
+    "test:home": "node test/browser-home.mjs",
+    "test:arunika-p3": "node test/browser-arunika-p3.mjs",
     "test:review": "node test/browser-review.mjs"
   },
   "dependencies": {
