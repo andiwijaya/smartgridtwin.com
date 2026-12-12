@@ -24,7 +24,8 @@ export function profileCSV(text,basis){
   return profile;
 }
 
-export function candidateGrid(c){
+// Old snapshots describe a regular grid only. New studies also test the requested endpoint.
+export function candidateGrid(c,legacy=false){
   const ev=c.mode==='ev';
   range(c.min,0,100000,'Minimum',ev);
   range(c.max,c.min,100000,'Maksimum',ev);
@@ -33,11 +34,23 @@ export function candidateGrid(c){
   const [a,b,d]=scaled;
   if([c.min,c.max,c.step].some((x,i)=>scaled[i]/1e6!==x)) throw new Error('Maksimum enam desimal.');
   const count=Math.floor((b-a)/d)+1;
-  if(count>501) throw new Error('Maksimum 501 kandidat. Perbesar langkah.');
-  return Array.from({length:count},(_,i)=>(a+i*d)/1e6);
+  const extra=!legacy && (b-a)%d!==0;
+  if(count+Number(extra)>501) throw new Error('Maksimum 501 kandidat termasuk target. Perbesar langkah.');
+  const grid=Array.from({length:count},(_,i)=>(a+i*d)/1e6);
+  if(extra)grid.push(c.max);
+  return grid;
+}
+
+export function effective(c){
+  const defaults=capacityDefaults(c.mode),solar=c.mode==='pv',ev=c.mode==='ev';
+  return {...c,leading:solar && !!c.leading,reactive:!solar && c.reactive==='capacitive'?'capacitive':'inductive',
+    managed:ev && !!c.managed,curtail:solar && !!c.curtail,
+    exportMW:solar?c.exportMW:defaults.exportMW,curtailMWh:solar && c.curtail?c.curtailMWh:0,
+    charger:ev?c.charger:defaults.charger,kWh:ev?c.kWh:defaults.kWh,simultaneous:ev?c.simultaneous:1};
 }
 
 export function schedule(design,c,x) {
+  c=effective(c);
   if(!['load','ev','pv'].includes(c.mode) || !design.model.buses.some(b=>b.id===c.bus)) throw new Error('Mode atau bus tidak tersedia.');
   range(c.from*4,0,95,'Jam mulai',true);
   range(c.to*4,c.from*4+1,96,'Jam akhir',true);
@@ -46,7 +59,7 @@ export function schedule(design,c,x) {
   range(c.curtailMWh,0,1e6,'Batas pemangkasan');
   if(c.profile!==null && (!Array.isArray(c.profile)||c.profile.length!==96)) throw new Error('Profil harus 96 interval.');
   const factor=slots.map(i=>c.profile===null?Number(i>=c.from*4 && i<c.to*4):range(c.profile[i],0,1,'Faktor'));
-  const qRatio=Math.tan(Math.acos(c.pf))*(c.leading?-1:1);
+  const qRatio=c.pf===1?0:Math.tan(Math.acos(c.pf))*(c.leading || c.reactive==='capacitive'?-1:1);
   const mw=factor.map(k=>k*x);
   let deficit=0;
   if(c.mode==='ev'){
@@ -79,14 +92,16 @@ export function capacitySummary(rows,expected){
     previous=row;
   }
   const complete=rows.length===expected && rows.every(r=>r.status!=='unknown' && r.complete);
-  const best=rows.findLast(r=>r.status==='pass');
+  const empty=rows.some(r=>r.noExposure)&&!rows.some(r=>r.x>0&&!r.noExposure);
+  const best=empty?null:rows.findLast(r=>r.status==='pass');
   const next=rows[rows.indexOf(best)+1];
-  const label=!complete?'Sementara · cakupan belum lengkap':!best?'Tidak ada kandidat layak':
+  const label=empty?'Tidak ada tambahan efektif · kapasitas belum dapat dinilai':!complete?'Sementara · cakupan belum lengkap':!best?'Tidak ada kandidat layak':
     !next?'Setidaknya sebesar batas atas teruji':best.x===0?'Hanya nol layak':'Maksimum pada kisi teruji';
-  return {ranges,expected,complete,label,best:best?.x??null,maximum:complete && best && next?best.x:null,next:next?.x??null};
+  return {ranges:empty?[]:ranges,expected,complete,label,best:best?.x??null,maximum:complete && best && next?best.x:null,next:empty?null:next?.x??null};
 }
 
 export async function search(design,c,{signal,progress=()=>{}}={}){
+  c=effective(c);
   const grid=candidateGrid(c);
   if(!['normal','window','sweep'].includes(c.scope)) throw new Error('Cakupan tidak sah.');
   const events=c.scope==='normal'?[]:windows(design,{mode:c.scope,start:c.start,duration:c.duration});
@@ -123,11 +138,15 @@ export async function search(design,c,{signal,progress=()=>{}}={}){
       checks.push(result);
     }
     if(signal?.aborted) break;
-    const status=summaryDecision(checks);
+    const exposure=add.mw.filter(p=>p>0);
+    const noExposure=x>0 && (!exposure.length || (c.mode==='pv' && normal.generated===0));
+    const service=c.mode==='ev' && add.deficit>0?'fail':noExposure?'unknown':'pass';
+    const status=summaryDecision([...checks,{status:service}]);
     const limit=checks.find(v=>v.violation)??checks.find(v=>v.status==='unknown')??normal;
     const detail=limit.asset?engine.evaluate(limit.asset,limit.start,limit.end):normal;
     const guard=limit.violation?.values;
-    const row={x,status,complete:checks.every(r=>r.status!=='unknown' && r.expected===r.covered),
+    const row={x,status,noExposure,service,electrical:normal.status,activeSlots:exposure.length,
+      peakMW:Math.max(...add.mw),peakQ:add.qRatio*Math.max(...add.mw),complete:!noExposure&&checks.every(r=>r.status!=='unknown' && r.expected===r.covered),
       cases:1+events.length,loading:normal.loading,minPu:normal.minPu,maxPu:normal.maxPu,
       energyMWh:add.mw.reduce((s,v)=>s+v/4,0),deficit:add.deficit,generated:normal.generated,
       curtailed:normal.curtailed,lossMWh:normal.lossMWh,ens:detail.ens,critical:detail.critical,
@@ -143,5 +162,5 @@ export async function search(design,c,{signal,progress=()=>{}}={}){
   progress(rows.length,grid.length);
   const base=rows.base??null;
   delete rows.base;
-  return {base,rows,witness,following,summary:capacitySummary(rows,grid.length),cancelled:rows.length!==grid.length};
+  return {base,rows,witness,following,target:rows.find(r=>r.x===c.max)??null,summary:capacitySummary(rows,grid.length),cancelled:rows.length!==grid.length};
 }

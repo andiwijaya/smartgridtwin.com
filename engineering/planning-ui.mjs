@@ -1,5 +1,5 @@
 import {example,standby,networkStudy,clock,slots,validateDesign} from './restoration.mjs';
-import {candidateGrid,capacityDefaults,profileCSV,search} from './capacity.mjs';
+import {candidateGrid,capacityDefaults,profileCSV,search,effective} from './capacity.mjs';
 import {designTable,planRun,planningCSV,verifyPlan} from './planning.mjs';
 import {pairCases,windows} from './sweep.mjs';
 import {arunikaBaseline} from './acceptance.mjs';
@@ -16,7 +16,13 @@ const fmt=value=>Number.isFinite(value)?value.toLocaleString('id-ID',{maximumFra
 const at=i=>i==null?'—':clock(i);
 const say=v=>text('progress-status',v);
 const models=new Map(),records=new Map();
-let active,controller,profile=null;
+let active,controller,profile=null,generation=0;
+function changed(){
+  generation++;
+  if($('option-results').childElementCount)text('option-results','Perbandingan kedaluwarsa. Bandingkan lagi untuk memakai target baru.');
+  $('paired').replaceChildren();
+  if(active)text('identity','Input berubah · hasil historis '+active.sha256.slice(0,12)+'. Jalankan studi kembali.');
+}
 const option=(id,label)=>new Option(label,id);
 const button=(label,fn)=>{
   const node=el('button',label);
@@ -61,6 +67,7 @@ function register(id,design,baseline) {
   $('design').add(option(id,design.name));
 }
 function selectModel(id) {
+  changed();
   const {design}=models.get(id);
   $('design').value=id;
   const {model,backup}=design;
@@ -125,7 +132,7 @@ function settings(){
   const c=capacityDefaults($('mode').value);
   for(const key of ['from','to','min','max','step','pf','exportMW','curtailMWh','kWh','simultaneous']) c[key]=num(key);
   for(const key of ['curtail','managed','leading']) c[key]=$(key).checked;
-  return {...c,...timing(),bus:$('bus').value,charger:Number($('charger').value),scope:$('scope-mode').value,profile};
+  return effective({...c,...timing(),reactive:$('reactive').value,bus:$('bus').value,charger:Number($('charger').value),scope:$('scope-mode').value,profile});
 }
 function estimates(){
   const d=models.get($('design').value)?.design;
@@ -175,7 +182,7 @@ function diagram(r,design){
 function detail(r,design,profile){
   const node=$('detail');
   if(!r){node.replaceChildren();return;}
-  const head=el('h3',(r.asset?'Lepas '+r.asset:'Normal')+' · '+at(r.start)+'–'+at(r.end)+' · '+decisions[r.status]);
+  const head=el('h3',(r.asset?'Lepas '+r.asset:'Normal')+' · '+at(r.start)+'–'+at(r.end)+' · Jaringan '+decisions[r.status]);
   head.tabIndex=-1;
   const totals=el('p','ENS '+fmt(r.ens)+' MWh · kritis '+fmt(r.critical)+' MWh · '+r.covered+'/'+r.expected+' interval · '+(r.reason||'')+
     (r.partial?' Subtotal '+fmt(r.partial.ens)+' MWh':'')+' · '+Object.entries(r.perLoad??{}).map(([key,x])=>key+' '+fmt(x)+' MWh').join(' · '));
@@ -250,6 +257,8 @@ function show(record,snapshot=false){
   const {input,output,acceptance}=record;
   const {design,options}=input;
   const state=output.summary;
+  const info=$('specifics');info.replaceChildren();
+  if(record.schema==='smartgridtwin-planning/1')info.append(el('p','Arsip P3 · periksa ulang target dan arah Q. Replay memakai aturan baru.'));
   $('hasil').hidden=false;
   text('result-heading',(snapshot?'Snapshot · ':'')+design.name+' · '+(output.rows?'Kapasitas '+options.mode:'Screening N-1'));
   text('identity',record.build+' · '+record.evaluatorVersion+' · '+record.createdAt+' · SHA-256 '+record.sha256.slice(0,14)+
@@ -261,6 +270,9 @@ function show(record,snapshot=false){
       ' kandidat · berikutnya '+fmt(state.next)+' · tanpa tambahan '+(decisions[output.base?.status]??'—')+
       ' · rentang lulus '+(state.ranges.map(pair=>pair.map(fmt).join('–')).join(', ')||'—')+
       ' · '+options.bus+' · '+options.scope+' · PF '+options.pf+' · '+options.from+'–'+options.to+' jam · '+(options.managed?'terkelola':'langsung'));
+    const goal=output.target;
+    info.append(el('p','Target '+fmt(options.max)+' '+unit+' · '+(goal?decisions[goal.status]:'belum diuji')+
+      (goal?' · jaringan normal '+decisions[goal.electrical]+' · layanan '+decisions[goal.service]+' · defisit '+fmt(goal.deficit*1000)+' kWh · puncak tambahan '+fmt(goal.peakMW)+' MW · Q '+fmt(goal.peakQ)+' MVAr · '+goal.activeSlots+' interval · '+fmt(goal.energyMWh)+' MWh'+(goal.noExposure?' · Tanpa paparan efektif':''):'')));
     const best=output.witness??output.following;
     detail(best?.detail,design,best?.profile);
   } else {
@@ -268,8 +280,13 @@ function show(record,snapshot=false){
     text('summary','Normal '+decisions[output.normal.status]+' · N-1 '+decisions[state.status]+' · '+x.completed+'/'+x.planned+
       ' lengkap · dicoba '+x.attempted+' · parsial '+x.partial+' · gagal hitung '+x.failed+' · tersisa '+x.unstarted+' · dikecualikan '+x.excluded+
       ' · memenuhi '+x.pass+' · melanggar '+x.fail+' · belum dinilai '+x.unknown+' · '+(state.complete?'Maksimum':'Maksimum teramati sementara')+
-      ' ENS '+fmt(w.ens.value)+' MWh · kritis '+fmt(w.critical.value)+' MWh · '+(w.critical.ties.length?w.critical.ties[0][0]+' '+at(w.critical.ties[0][1]):'—')+
-      ' · '+w.critical.ties.length+' kasus setara. '+Object.entries(options.excluded??{}).map(([k,v])=>k+' · '+v).join(', '));
+      ' ENS '+fmt(w.ens.value)+' MWh · kritis '+fmt(w.critical.value)+' MWh. Loading lengkap pada '+output.cases.filter(r=>r.loadingCovered===r.expected).length+' kasus. '+Object.entries(options.excluded??{}).map(([k,v])=>k+' · '+v).join(', '));
+    for(const [key,label] of Object.entries({ens:'ENS',critical:'Kritis',loading:'Loading',minPu:'Vmin',maxPu:'Vmax',criticalMinutes:'Menit kritis'})){
+      const {ties,value}=w[key];
+      if(!ties.length)continue;
+      const [asset,start]=ties[0];
+      info.append(button(label+' '+fmt(value)+' · '+asset+' '+at(start)+' · '+ties.length+' seri',()=>inspect(output.cases.find(r=>r.asset===asset&&r.start===start))));
+    }
     detail(output.detail??output.normal,design);
   }
   $('filter').value='';
@@ -307,6 +324,7 @@ async function busy(fn){
 }
 async function run(kind,mode,replay){
   return busy(async ctx=>{
+    const current=generation;
     const data=replay?.input??draft();
     if(!replay){
       data.kind=kind;
@@ -322,6 +340,7 @@ async function run(kind,mode,replay){
     }
     const record=await planRun(data,{...ctx,build,replayOf:replay?.id??null});
     await verifyPlan(record);
+    if(generation!==current)return say('Input berubah. Hasil sebelumnya tidak mengganti studi aktif.');
     show(record);
     try{
       await database('readwrite',record.id,{record});
@@ -337,6 +356,7 @@ async function saveDesign(design,baseline){
   register(id,saved,baseline); selectModel(id);preview();say('Salinan desain tersimpan.');
 }
 async function compareOptions(){
+  const current=generation;
   const {design,baseline}=draft(),c=settings();
   const list = [{design:{...design,name:'Draf aktif'},baseline},...[...models.values()].filter(m=>canonicalJson(m.design.basis)===canonicalJson(design.basis))];
   await busy(async ctx=>{
@@ -344,28 +364,41 @@ async function compareOptions(){
     for(const m of list){
       const output=await search(m.design,c,ctx);
       if(ctx.signal.aborted){say('Perbandingan dibatalkan.');return;}
-      const last=output.rows.at(-1);
+      const last=output.target;
+      if(!last || current!==generation)return say('Target belum dihitung untuk input aktif.');
       const ratings=['F1','T1'].map(id=>m.design.model.branches.find(l=>l.id===id));
       options.push({m,ratings,last,output});
     }
     $('option-results').replaceChildren(table(['Desain','F1 MVA · R/X','T1 MVA · R/X','Cadangan','Terbesar lulus','Target','Aset','Margin','Simpan'],
       options.map(({m,ratings,last,output})=>[m.design.name,...ratings.map(r=>r?r.ratingMVA+' · '+r.rOhm+'/'+r.xOhm:'—'),
         m.design.backup?'Ya':'Tidak',output.summary.complete?fmt(output.summary.best):'Sementara',decisions[last.status],
-        last.asset,fmt(last.margin),button('Salin '+m.design.name,()=>saveDesign(m.design,m.baseline))])));
+        last.asset,fmt(last.margin),button('Salin jaringan '+m.design.name,()=>saveDesign(m.design,m.baseline)),
+        button('Simpan usulan lengkap '+m.design.name,async()=>{
+          if(current!==generation)throw new Error('Target kedaluwarsa');
+          const {saveProposal}=await import('./proposal.mjs');
+          const entry=await saveProposal(m.design,m.baseline,c);
+          location.href='/workspace/usulan/#'+entry.id;
+        })])));
     for(const id of ['F1','T1']){
       const fixed=d=>canonicalJson({...d,name:'',model:{...d.model,branches:d.model.branches.map(l=>l.id===id?{...l,ratingMVA:0}:l)}});
       const eligible=options.filter(x=>x.last.status==='pass' && x.output.summary.complete && fixed(x.m.design)===fixed(design));
       const ratings=eligible.map(x=>x.m.design.model.branches.find(l=>l.id===id)?.ratingMVA).filter(Number.isFinite);
       $('option-results').append(el('p',id+' minimum pada target dan parameter lain sama · '+(ratings.length?fmt(Math.min(...ratings))+' MVA':'tidak ada opsi layak')));
     }
+    $('option-results').querySelector('table thead tr').append(el('th','Usulan'));
+    $('option-results').prepend(el('p','Target diuji '+fmt(c.max)+(c.mode==='ev'?' unit':' MW')+' · PF '+c.pf+' · Q '+(c.leading||c.reactive==='capacitive'?'−':'+')+' · margin loading dalam poin persentase.'));
     say('Perbandingan selesai.');
   });
 }
 
 function setMode(){
   const mode=$('mode').value;
+  $('q-direction').hidden=mode==='pv';
+  $('reactive').value='inductive';
+  for(const id of ['leading','managed','curtail'])$(id).checked=false;
+  profile=null;$('extra-profile').value='';text('profile-status','Profil bawaan');
   const defaults=capacityDefaults(mode);
-  for(const k of ['from','to','pf','min','max','step','charger','kWh','simultaneous']) $(k).value=defaults[k];
+  for(const k of ['from','to','pf','min','max','step','charger','kWh','simultaneous','exportMW','curtailMWh']) $(k).value=defaults[k];
   $('ev-settings').hidden=mode!=='ev';
   $('solar-settings').hidden=mode!=='pv';
   estimates();
@@ -398,6 +431,7 @@ async function init(){
   $('backup').onchange=()=>{$('standby').hidden=!$('backup').checked;};
   $('mode').onchange=setMode;
   $('controls').oninput=()=>{
+    changed();
     estimates();
     if(active)text('identity','Input berubah · hasil historis '+active.sha256.slice(0,12)+'. Jalankan studi kembali.');
   };
@@ -416,11 +450,14 @@ async function init(){
   $('extra-profile').onchange=()=>safe(async()=>{
     const f=$('extra-profile').files[0];
     if(!f)return;
+    const epoch=generation;
     if(f.size>100000)throw new Error('Batas profil 100 kB.');
-    profile=profileCSV(await f.text(),draft().design.basis);
+    const imported=await f.text();
+    if(epoch!==generation||$('extra-profile').files[0]!==f)return;
+    profile=profileCSV(imported,draft().design.basis);changed();
     text('profile-status','96 faktor valid · '+f.name);
   });
-  $('clear-profile').onclick=()=>{profile=null;$('extra-profile').value='';text('profile-status','Profil bawaan');};
+  $('clear-profile').onclick=()=>{changed();profile=null;$('extra-profile').value='';text('profile-status','Profil bawaan');};
   $('read-package').onchange=()=>safe(async()=>{
     const f=$('read-package').files[0];
     if(!f)return;

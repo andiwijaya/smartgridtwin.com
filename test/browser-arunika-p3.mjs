@@ -75,8 +75,13 @@ async function planning(){
     assert.equal(await p.locator('#results tbody tr').count(),89);
     if(id==='C')await save('sweep.png',await p.screenshot());
   }
-  await p.locator('#scan').click();
-  await p.locator('#cancel').click();
+  // Queue cancellation in the same task, before a fast machine finishes the sweep.
+  await p.locator('#scan').evaluate(button=>{
+    button.click();
+    const cancel=document.querySelector('#cancel');
+    if(!cancel.checkVisibility()||cancel.disabled)throw Error('Cancel unavailable');
+    cancel.click();
+  });
   await ready(p);
   await p.getByText('Studi parsial tersimpan.',{exact:true}).waitFor();
   const partial=JSON.parse(await download(p,'#json','cancelled.json'));

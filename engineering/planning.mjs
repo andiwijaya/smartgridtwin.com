@@ -1,12 +1,13 @@
 import {networkStudy,validateDesign,clock} from './restoration.mjs';
-import {capacitySummary,candidateGrid,search} from './capacity.mjs';
+import {capacitySummary,candidateGrid,search,effective} from './capacity.mjs';
 import {sweep,windows,sweepSummary} from './sweep.mjs';
 import {canonicalJson,checksum,csvValue} from './study.mjs';
 import {solverVersion,assetId,shortLabel} from './project-model.mjs';
 import {evaluatorVersion,summaryDecision,defaultRules} from './review-rules.mjs';
 import {checkVersions} from './acceptance.mjs';
 
-const schema='smartgridtwin-planning/1';
+const legacySchema='smartgridtwin-planning/1';
+const schema='smartgridtwin-planning/2';
 const same=(a,b)=>canonicalJson(a)===canonicalJson(b);
 
 // A simulation cannot discharge an observation requirement or expand its own scope.
@@ -42,6 +43,7 @@ export function projectDecision(input,output) {
 }
 
 export async function planRun(input,{build='local',replayOf=null,signal,progress}={}) {
+  if(input.kind==='capacity')input={...input,options:effective(input.options)};
   const {design,kind,options}=input;
   validateDesign(design);
   if(input.baseline) await checkVersions([input.baseline]);
@@ -55,7 +57,7 @@ export async function planRun(input,{build='local',replayOf=null,signal,progress
 
 export async function verifyPlan(record) {
   const {sha256,...data}=record;
-  if(record.schema!==schema || sha256!==await checksum(data)) throw new Error('Skema atau checksum paket studi tidak cocok.');
+  if(![legacySchema,schema].includes(record.schema) || sha256!==await checksum(data)) throw new Error('Skema atau checksum paket studi tidak cocok.');
   assetId(record.id);
   shortLabel(record.build);
   const {input,output}=record;
@@ -75,7 +77,9 @@ export async function verifyPlan(record) {
       (r.ens!==null && r.rows.reduce((s,x)=>s+x.ens,0)!==r.ens))) fail();
   }
   if(kind==='capacity'){
-    const grid=candidateGrid(options);
+    const grid=candidateGrid(options,record.schema===legacySchema);
+    if(record.schema===schema && (!same(options,effective(options)) ||
+      !same(output.target,output.rows.find(r=>r.x===options.max)??null)))fail();
     if(output.rows.length>grid.length || output.cancelled!==(output.rows.length!==grid.length) ||
       output.rows.some((r,i)=>r.x!==grid[i] || !['pass','fail','unknown'].includes(r.status) ||
         (r.status==='pass' && (r.margin<0 || !r.complete))) || !same(output.summary,capacitySummary(output.rows,grid.length))) fail();
@@ -102,11 +106,15 @@ export function planningCSV(record){
   const {output,input}=record;
   const fields=['asset','x','start','end','status','covered','expected','ens','critical','loading','minPu','maxPu','branch','peakTime',
     'criticalMinutes','lostMinutes','restored','sustained','recoveryMW','energyMWh','generated','curtailed','deficit','lossMWh','metric','at','value','limit','margin','caseAsset','reason'];
-  const rows=[['run','sha256','design','mode','unit','project','partial','subtotal_MWh','violation','start_local','end_local',...fields]];
+  const current=record.schema===schema;
+  if(current)fields.push('peakMW','peakQ','activeSlots','electrical','service','noExposure');
+  const rows=[['run','sha256','design','mode','unit','project','partial','subtotal_MWh','violation','start_local','end_local',...fields,
+    ...(current?['requested','tested','targetStatus','metricUnit','ensUnit','loadingUnit']:[])]];
   for(const r of output.cases?[output.normal,...output.cases]:output.rows){
     rows.push([record.id,record.sha256,input.design.name,input.options.mode,input.options.mode==='ev'?'unit':'MW',record.acceptance.status,
       output.cancelled,r.partial?.ens,r.violation?.values.join(' '),r.start==null?'':clock(r.start),r.end==null?'':clock(r.end),
-      ...fields.map(k=>r[k])]);
+      ...fields.map(k=>r[k]),...(current?[input.options.max,output.target?.x,output.rows?(output.target?.status??'unknown'):'',
+        ({Loading:'%',Vmin:'pu',Vmax:'pu',Ekspor:'MW'})[r.metric]??'MWh','MWh','%']:[])]);
   }
   return rows.map(row=>row.map(csvValue).join(',')).join('\r\n')+'\r\n';
 }

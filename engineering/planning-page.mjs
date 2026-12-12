@@ -51,6 +51,7 @@ ${select('bus','Bus tujuan')}
 ${select('scope-mode','Cakupan kapasitas',[['normal','Normal 24 jam'],['window','Normal + N-1 jendela'],['sweep','Normal + N-1 sepanjang hari']])}
 ${number('min','Minimum',0)}${number('max','Maksimum',6)}${number('step','Langkah',.1)}
 ${number('from','Aktif mulai (jam)',9,.25)}${number('to','Sampai (jam)',21,.25)}${number('pf','Faktor daya',.95)}
+<label id="q-direction">Arah Q beban<select id="reactive"><option value="inductive">Induktif (+)</option><option value="capacitive">Kapasitif (−)</option></select></label>
 </div>
 <div id="solar-settings" hidden>
 <div class="fields">${number('exportMW','Batas ekspor (MW)',1000)}${number('curtailMWh','Maks. dipangkas (MWh)',0)}</div>
@@ -74,7 +75,7 @@ ${number('kWh','kWh per EV',88)}${number('simultaneous','Simultanitas (0–1)',1
 <p class="feedback" role="status" id="progress-status"></p>
 <section id="hasil" class="panel" hidden>
 <h2 tabindex="-1" id="result-heading">Hasil studi</h2>
-<p id="identity"></p><p id="decision"></p><p id="summary"></p>
+<p id="identity"></p><p id="decision"></p><p id="summary"></p><div id="specifics" class="actions"></div>
 <div class="actions"><button id="json">Unduh bukti JSON</button><button id="csv">Unduh hasil CSV</button><button id="replay">Jalankan ulang bukti</button></div>
 <div id="detail"></div>
 <div id="matrix"></div>

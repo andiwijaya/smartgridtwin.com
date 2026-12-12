@@ -44,6 +44,7 @@ try {
         await p.goto('/workspace/perencanaan/#'+id);
         await p.reload();
         await p.locator('#comparison table').waitFor();
+        await p.waitForSelector('#controls:enabled');
         assert.equal(await p.locator('#design').inputValue(),id);
       }
       await p.goto('/workspace/');
