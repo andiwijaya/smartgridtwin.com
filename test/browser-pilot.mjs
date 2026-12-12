@@ -353,6 +353,8 @@ async function exerciseRelease() {
     const context = await browser.newContext(use);
     try {
       await context.route('https://www.googletagmanager.com/**', route => route.fulfill({status: 204}));
+      await context.route('https://static.cloudflareinsights.com/**', route=>route.abort());
+      await context.route('**/cdn-cgi/rum*', route=>route.abort());
       await exerciseHomepage(context);
       if (format === 'desktop') {
         const page = await context.newPage();

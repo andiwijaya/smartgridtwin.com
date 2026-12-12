@@ -58,10 +58,14 @@ async function planning(){
   await p.getByText('Salinan desain tersimpan.',{exact:true}).waitFor();
   await p.reload();await ready(p);
   assert.ok(await p.locator('#design option').count()>=4);
-  for(const id of smoke?['B','C']:['A','B','C']){
+  const cohorts=[];
+  for(const id of ['A','B','C']){
     await pick(p,'design',id);
     const scan=await run('scan','sweep-'+id);
     assert.equal(scan.output.cases.length,356);
+    assert.equal(scan.output.summary.counts.pass,34);
+    assert.equal(scan.output.summary.counts.fail,322);
+    cohorts.push(scan.output.cases);
     if(id!=='C'){
       assert.equal(scan.output.summary.worst.ens.value,68);
       assert.equal(scan.output.summary.worst.ens.ties.filter(([a])=>a==='F1').length,9);
@@ -76,6 +80,13 @@ async function planning(){
     if(id==='C')await save('sweep.png',await p.screenshot());
   }
   // Queue cancellation in the same task, before a fast machine finishes the sweep.
+  const [,before,after]=cohorts;
+  const outcomes=after.map((v,i)=>{
+    assert.deepEqual([v.asset,v.start,v.status],[before[i].asset,before[i].start,before[i].status]);
+    return Math.sign(before[i].ens-v.ens);
+  });
+  assert.deepEqual([1,0,-1].map(x=>outcomes.filter(v=>v===x).length),[267,89,0]);
+  report.checks.push('1068 outages, 267 improved, 89 unchanged, 0 worse');
   await p.locator('#scan').evaluate(button=>{
     button.click();
     const cancel=document.querySelector('#cancel');
@@ -128,6 +139,7 @@ async function planning(){
 async function integrity(){
   const p=await session();
   const checks=['deleted','relaxed','ens','invalid','corrected'];
+  if(smoke)checks.push('missing','gap','gap-zero');
   if(!smoke)checks.push('moved','narrow','critical','total','pending','missing','partial','wrong-asset','wrong-case','measured-fail','excluded','off','downgrade','gap','gap-zero');
   for (const id of checks) {
     const project=await newProject('PRIVATE-P3');

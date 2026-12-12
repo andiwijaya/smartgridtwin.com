@@ -47,6 +47,16 @@ Install `OpenDSSDirect.py==0.9.4` in a Python virtual environment and run `pytho
 
 ## Arunika P2.1 / P3
 
+### Arunika P3.1 / P4
+
+Open `/workspace/usulan/` to edit combined projects. Fragments `#A` through `#F`, `#C-F1-15`, `#gabungan`, `#lab` and `#laporan` open synthetic examples. The local revision and result stores are separate from earlier P1–P3 stores. Saving or promoting creates a new revision. Export a JSON snapshot before moving devices, then open all parts together on the target device. A replay has a new run ID. A local declaration or planning result does not certify field readiness.
+
+Follow [the P4 runbook](ARUNIKA_P4_GOAL.md), [test matrix](ARUNIKA_P4_CHECKLIST.md) and [acceptance criteria](ARUNIKA_P4_IMPLEMENTATION_PLAN.md). With Node 22.12+ and installed dependencies, set `SMARTGRID_RELEASE_SHA` to the full application commit. Run `npm test`, `npm run build` and `node tools/verify-arunika-p4.mjs manifest dist <sha>`. Keep the localhost server from `npm run qa` open during browser QA. In the test shell set `SMARTGRID_ENGINEERING_URL`, `SMARTGRID_QA_PLAYWRIGHT`, `SMARTGRID_QA_CHROMIUM`, `SMARTGRID_QA_EVIDENCE` and `SMARTGRID_P3_FIXTURE_DIR` (P3 planning/1 capacity-load.json, cancelled.json and C-F1.json). Use `npm run test:arunika-p4` for local tests or `npm run test:arunika-p4 -- --smoke` on the canonical origin. Suite and index validation use the directory layout and commands in the runbook.
+
+The frozen reference data are in `engineering/validation/`. Run `python engineering/validation/regenerate-p4.py` with OpenDSSDirect.py 0.9.4 and DSS C-API 0.14.5 to verify all 14 additional balanced cases independently. The input contains only synthetic line parameters. The 10 peak cases compare branch loading to 0.0001 percentage points. The additional reverse-flow and three independent standby networks use the same loading tolerance and 0.06 A. A numeric tolerance in a test never changes the 100% design threshold.
+
+### Historical studies
+
 Use /workspace/ for local revisions and mandatory review. Open /workspace/perencanaan/ for the A/B/C example, restoration, time-series N-1 and discrete load, PV and EV studies. The example uses 96 quarter-hour intervals and independent standby supply to the critical group. Planning snapshots and immutable design copies stay on the current device. Export JSON to move them. Historical P2 projects require an explicit baseline. A missing or partial energy window has a null total.
 
 Run `npm test`, `npm run build`, and `npm run qa`. In another shell set `SMARTGRID_ENGINEERING_URL` to the preview origin, e.g. http://127.0.0.1:4192. Run `npm run test:home` and `npm run test:arunika-p3` with the same Playwright and evidence settings as test:review. For migration coverage set `SMARTGRID_P2_FIXTURE` to a synthetic project/2 JSON and `SMARTGRID_REVIEW_FIXTURE` to its original review/1 JSON. Set `SMARTGRID_P2_P1_FIXTURE` to the archived P1 project for test:review. Use a separate evidence directory per suite. On the canonical production origin add `-- --smoke` to the two new browser commands. They use direct HTTP and clean browser profiles. See [runbook](ARUNIKA_P3_GOAL.md) and [checklist](ARUNIKA_P3_CHECKLIST.md).

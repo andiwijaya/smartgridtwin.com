@@ -22,7 +22,9 @@ try {
         const result=await p.request.get(url);
         assert.ok(result.ok(),url);
         const html=await result.text(),fragment=new URL(url).hash.slice(1);
-        if(fragment && !['A','B','C'].includes(fragment))assert.ok(html.includes('id="'+fragment+'"'),fragment);
+        if(new URL(url).pathname==='/workspace/usulan/'){
+          assert.ok(html.includes('id="proposal"'));assert.match(fragment,/^(?:[A-D]-(F1|T1)-(0|15|30)|gabungan|lab|laporan)$/);
+        }else if(fragment && !['A','B','C'].includes(fragment))assert.ok(html.includes('id="'+fragment+'"'),fragment);
         report.routes.push(url);
       }
       assert.match(await (await p.request.get('/sitemap.xml')).text(),/workspace\/perencanaan/);

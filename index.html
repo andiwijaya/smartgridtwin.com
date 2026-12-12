@@ -12,10 +12,10 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="id_ID">
   <meta property="og:url" content="https://smartgridtwin.com/">
-  <meta property="og:image" content="https://smartgridtwin.com/promo/tawaran-arunika.webp">
-  <meta property="og:image:alt" content="PLTA Air Terjun dan Kota Arunika pada peta permainan SmartGridTwin">
+  <meta property="og:image" content="https://smartgridtwin.com/engineering/arunika-grid.png">
+  <meta property="og:image:alt" content="Diagram Arunika 20 kV dan perbandingan ENS sebelum dan sesudah pemulihan Kota">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23243f35'/%3E%3Cpath d='M13 34h12l7-16 6 25 6-9h8' fill='none' stroke='%23d5ea8d' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="home.css?v=11">
+  <link rel="stylesheet" href="home.css?v=12">
   <script defer src="/analytics.js"></script>
 </head>
 <body>
@@ -42,7 +42,7 @@
   <main class="shell home">
     <section class="promo engineering-intro" aria-labelledby="judul-studi">
       <div class="promo-copy">
-        <p class="eyebrow">Studi sistem tenaga · 20 kV</p>
+        <p class="eyebrow">Perencanaan · 20 kV · Contoh sintetis WIB</p>
         <h1 id="judul-studi">Rancang dan uji <span>jaringan distribusi listrik.</span></h1>
         <p class="intro">Periksa aliran daya, temukan batas kapasitas, dan bandingkan pemulihan beban kritis saat satu aset terputus.</p>
         <div class="promo-actions">
@@ -51,29 +51,43 @@
         </div>
       </div>
       <figure class="one-line">
-        <figcaption>Arunika <span>Diagram satu garis · C</span></figcaption>
+        <figcaption>Arunika <span id="case-name">Diagram satu garis · C</span></figcaption>
         <svg viewBox="0 0 510 274" role="img" aria-label="Sumber melewati trafo T1 dan F1 menuju Kota dan Pabrik. Jalur cadangan S2 ke beban kritis Kota melalui penghubung yang normalnya terbuka.">
           <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#89af9b" opacity=".25"/></pattern></defs>
           <rect width="510" height="274" fill="url(#dots)"/>
           <g fill="none" stroke="#dbebdf" stroke-width="3">
-            <path d="M55 155H99M141 155H298M298 86V222M298 86H430M298 222H430"/>
+            <path id="main-line" d="M55 155H99M141 155H298M298 86V222M298 86H430M298 222H430"/>
             <circle cx="34" cy="155" r="21"/><path d="M21 155q6-14 13 0t13 0"/>
             <circle cx="113" cy="155" r="14"/><circle cx="127" cy="155" r="14"/>
             <path stroke-width="7" d="M173 132v46M298 131v46M430 69v34M430 205v34"/>
             <rect x="205" y="147" width="16" height="16" fill="#c7ed96"/>
-            <path stroke="#ffce87" stroke-dasharray="7 5" d="M202 28H313M351 28H393V86"/>
-            <path stroke="#ffce87" d="M313 28l32-16"/><circle stroke="#ffce87" cx="351" cy="28" r="3"/>
-            <circle stroke="#ffce87" cx="184" cy="28" r="18"/><path stroke="#ffce87" d="M172 28q6-13 12 0t12 0"/>
+            <g id="city-link"><path stroke="#ffce87" stroke-dasharray="7 5" d="M202 28H313M351 28H393V86"/>
+            <path id="tie-contact" stroke="#ffce87" d="M313 28l32-16"/><circle stroke="#ffce87" cx="351" cy="28" r="3"/>
+            <circle stroke="#ffce87" cx="184" cy="28" r="18"/><path stroke="#ffce87" d="M172 28q6-13 12 0t12 0"/><text x="104" y="34" fill="#ffce87" stroke="none" font-size="17">S2</text><text x="225" y="20" fill="#ffce87" stroke="none" font-size="17">TIE</text></g>
+            <g id="s3" visibility="hidden"><path stroke="#ffce87" stroke-dasharray="7 5" d="M180 250H400V222"/><text x="147" y="257" stroke="none" fill="#ffce87" font-size="17">S3</text></g>
+            <g id="fault" visibility="hidden" stroke="#ffb68a" stroke-width="5"><path d="M-10 -10L10 10M-10 10L10 -10"/></g>
           </g>
           <g fill="#f4f9ee" font-size="17" font-weight="600">
             <text x="4" y="199">Sumber</text><text x="108" y="125">T1</text><text x="205" y="125">F1</text>
             <text x="316" y="75">F-KOTA</text><text x="307" y="209">F-PABRIK</text>
             <text x="441" y="92">Kota</text><text x="441" y="228">Pabrik</text>
-            <text x="104" y="34" fill="#ffce87">S2</text><text x="225" y="20" fill="#ffce87">TIE</text>
-            <text x="376" y="123" fill="#c7ed96">Kritis · 20 MW</text><text x="439" y="251">14 MW</text>
+
+            <text id="city-mw" x="376" y="123" fill="#c7ed96">Kritis · 20 MW</text><text id="plant-mw" x="439" y="251">14 MW</text>
           </g>
         </svg>
-        <div class="legend"><span>━ Jalur aktif</span><span>┄ Cadangan terbuka</span></div>
+        <div class="legend"><span>━ Utama · × Lepas</span><span>┄ Cadangan</span></div>
+        <div id="case-controls" hidden>
+          <div class="switches">
+            <label>Desain<select id="design-home"><option>A</option><option>B</option><option selected>C</option><option>D</option></select></label>
+            <label>Lepas<select id="outage-home"><option>F1</option><option>T1</option></select></label>
+            <label>Tunda (mnt)<select id="delay-home"><option>0</option><option selected>15</option><option>30</option></select></label>
+            <label>Tahap<select id="stage-home"><option value="0">Sebelum</option><option value="1">Awal</option><option value="2" selected>Alih</option><option value="3">Akhir</option></select></label>
+          </div>
+          <div role="status"><p id="case-reading"></p><strong id="case-result"></strong><p id="case-hint"></p></div>
+          <a id="open-case" href="/workspace/usulan/#C-F1-15">Buka studi pilihan ini →</a>
+        </div>
+        <noscript><p>Aktifkan JavaScript untuk mengubah skenario dan menghitung studi.</p>
+          <table><tr><th>F1 lepas</th><th>ENS</th><th>Kritis</th></tr><tr><td>B</td><td>68 MWh</td><td>40 MWh</td></tr><tr><td>C</td><td>33 MWh</td><td>5 MWh</td></tr></table></noscript>
       </figure>
     </section>
     <section class="network-case" id="arunika">
@@ -88,6 +102,12 @@
       <p>Feeder 40 MVA memenuhi batas saat normal. Ketika jalur itu terputus, Kota dan Pabrik kehilangan satu-satunya pasokan. Uji jalur kedua di desain C dan lihat berapa energi yang tetap tidak terlayani (ENS).</p>
       <nav class="network-links" aria-label="Bandingkan alternatif"><a href="/workspace/perencanaan/#A">A · Eksisting</a><a href="/workspace/perencanaan/#B">B · Penguatan</a><a href="/workspace/perencanaan/#C">C · Cadangan</a><a href="/metodologi/#metode-p3">Periksa asumsi →</a></nav>
     </section>
+    <section class="p4-home" aria-label="Tiga studi lanjutan">
+      <article><p class="eyebrow">01 / Pemulihan</p><h2>68 → 33 MWh</h2><p>Dengan S2, Kota pulih pukul 17.15 WIB. ENS kritis turun dari 40 ke 5 MWh. Pabrik tetap padam. Syarat nol belum terpenuhi.</p><a href="/workspace/usulan/#C-F1-15">Uji tunda 15 menit →</a></article>
+      <article><p class="eyebrow">02 / Batas normal</p><h2>168 → 3 pengisi EV</h2><p>Tambahkan 3,3 MW pada B. Pada 17.00–21.00 WIB, pengisi keempat melampaui 100%. Semua aktif bersamaan, 22 kW dan 88 kWh per EV.</p><a href="/workspace/usulan/#gabungan">Uji ekspansi gabungan →</a></article>
+      <article><p class="eyebrow">03 / Mutu bukti</p><h2>Model dan pengukuran</h2><p>Periksa P, Q, tegangan, arus serta status sakelar pada profil sintetis. Telusuri temuan dan uji ulang.</p><a href="/workspace/usulan/#lab">Validation Lab →</a> <a href="/workspace/usulan/#laporan">Contoh laporan →</a></article>
+    </section>
+    <section id="finder" hidden><label for="query4">Cari studi atau metode</label><input type="search" id="query4" placeholder="N-1, ENS, EV, PLTS, validasi…" autocomplete="off"><div id="matches4" role="status"></div></section>
     <nav class="study-tools" aria-label="Analisis jaringan">
       <a href="/workspace/perencanaan/#pemulihan"><strong>Pemulihan beban ↗</strong>Uji tunda dan kapasitas cadangan.</a>
       <a href="/workspace/perencanaan/#sapuan"><strong>Screening N-1 ↗</strong>Cari waktu gangguan terburuk.</a>
@@ -186,5 +206,6 @@
     </section>
   </main>
   <footer class="shell home-footer"><a href="microgrid/">Simulator mikrogrid</a> · <a href="privacy/">Privasi dan analitik</a></footer>
+  <script>{{P4_HOME}}</script>
 </body>
 </html>

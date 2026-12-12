@@ -8,6 +8,8 @@ import {runStudy} from './study.mjs';
 import {methodologyP3,planningPage} from './planning-page.mjs';
 import {example,networkStudy} from './restoration.mjs';
 import {editor, launcher} from './workspace-page.mjs';
+import {proposalPage,methodP4} from './proposal-page.mjs';
+import {cases,initHome} from './home-study.mjs';
 
 const studyPath = study => `/studi/${study.id}/`;
 
@@ -97,10 +99,10 @@ function methodology() {
 export async function writeEngineeringSite(root, dist, commit) {
   const shared = join(dist, 'engineering');
   await mkdir(shared, {recursive: true});
-  const stylesheet = await readFile(join(root, 'engineering/site.css'));
+  const stylesheet = Buffer.concat(await Promise.all(['site.css','proposal.css'].map(name=>readFile(join(root,'engineering',name)))));
   const cssName = `engineering-${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}.css`;
   await writeFile(join(shared, cssName), stylesheet);
-  const bundle = await build({absWorkingDir: root, entryPoints: {planning: 'engineering/planning-ui.mjs', study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs', workspace: 'engineering/workspace.mjs'}, outdir: shared,
+  const bundle = await build({absWorkingDir: root, entryPoints: {worker:'engineering/study-worker.mjs',proposal:'engineering/proposal-ui.mjs',planning: 'engineering/planning-ui.mjs', study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs', workspace: 'engineering/workspace.mjs'}, outdir: shared,
     entryNames: '[name]-[hash]', format: 'esm', target: 'es2022', bundle: true, minify: true, metafile: true});
   const scripts = Object.fromEntries(Object.keys(bundle.metafile.outputs).map(path => {
     const file = path.split('/').at(-1);
@@ -108,17 +110,19 @@ export async function writeEngineeringSite(root, dist, commit) {
   }));
   const validation = join(shared, 'validation');
   await mkdir(validation, {recursive: true});
-  for (const name of ['reference-input.json', 'opendss-reference.json']) {
+  await writeFile(join(shared,'arunika-grid.png'),await readFile(join(root,'engineering/validation/arunika-grid.png')));
+  for (const name of ['reference-input.json', 'opendss-reference.json','arunika-p4.json','arunika-input.json','arunika-islands.json']) {
     await writeFile(join(validation, name), await readFile(join(root, 'engineering', 'validation', name)));
   }
   const pages = [
+    ['/workspace/usulan/', 'Usulan terpadu Arunika', 'Uji usulan gabungan, kontingensi, pemulihan, validasi dan tindak lanjut.', proposalPage(/^[a-f0-9]{40}$/.test(commit)?commit:'local',scripts.worker), 'proposal'],
     ['/workspace/perencanaan/', 'Pemulihan dan kapasitas Arunika', 'Screening gangguan, jalur cadangan, kapasitas beban, PLTS dan EV.', planningPage(/^[a-f0-9]{40}$/.test(commit)?commit:'local'), 'planning'],
     ['/studi/', 'Studi engineering', 'Jalankan dan bandingkan studi mikrogrid, pembangkit, dan jaringan distribusi.',
       `<section class="page-intro"><h1>Studi engineering</h1><p>Pilih pertanyaan, jalankan acuan dan alternatif, lalu periksa keputusan terhadap batas teknis.</p></section>${studyLinks(studies)}`],
     ['/workspace/', 'Workspace engineering', 'Buka model, periksa parameter, dan bandingkan bukti teknik.',
       `<a class="back-link" href="/workspace/perencanaan/">Bandingkan desain, pemulihan dan kapasitas Arunika →</a>${launcher}<h2 class="workspace-catalog-title">Kasus studi bawaan</h2>${studyLinks(studies)}`, 'workspace'],
     ['/workspace/arunika/', 'Editor proyek Arunika', 'Sunting jaringan, uji penerimaan, dan simpan paket review proyek radial.', editor(/^[a-f0-9]{40}$/.test(commit) ? commit : 'local'), 'workspace'],
-    ['/metodologi/', 'Metodologi engineering', 'Asumsi, satuan, batas dan status verifikasi model SmartGridTwin.', methodology()+methodologyP3],
+    ['/metodologi/', 'Metodologi engineering', 'Asumsi, satuan, batas dan status verifikasi model SmartGridTwin.', methodology()+methodologyP3+methodP4],
     ['/belajar/', 'Belajar sistem tenaga', 'Dasar listrik, panduan komponen, misi, dan studi terpandu berbahasa Indonesia.',
       `<section class="page-intro"><h1>Belajar sistem tenaga</h1><p>Mulai dari cara membaca satuan dan aliran energi. Terapkan konsepnya dengan mengubah satu keputusan pada satu waktu.</p></section>
         <div class="article-flow"><section class="panel"><h2>Dasar listrik</h2><p>Daya menunjukkan laju penggunaan energi. Beban 5 kW selama 2 jam memakai energi 10 kWh. Pada studi jaringan, periksa juga rating MVA dan tegangan bus karena keduanya membatasi sambungan.</p><ul><li><a href="/article">kW vs kWh · artikel bahasa Inggris</a></li><li><a href="/panduan-komponen-energi/">Panduan komponen energi</a></li><li><a href="/studi/ev-baterai/">Praktik membaca kW dan kWh pada mikrogrid EV</a></li></ul></section>
@@ -131,7 +135,8 @@ export async function writeEngineeringSite(root, dist, commit) {
   await Promise.all(pages.map(async ([path, title, description, body, interactive]) => {
     const dir = join(dist, path.slice(1));
     await mkdir(dir, {recursive: true});
-    await writeFile(join(dir, 'index.html'), page(title, description, path, body, `/engineering/${cssName}`,
+    const intro=interactive==='planning'||interactive==='workspace'?'<nav class="actions" aria-label="Studi terpadu"><a href="/workspace/usulan/">Usulan &amp; pemulihan P4 →</a> <a href="/workspace/usulan/#lab">Validation Lab</a> <a href="/workspace/usulan/#laporan">Contoh laporan</a></nav>':'';
+    await writeFile(join(dir, 'index.html'), page(title, description, path, intro+body, `/engineering/${cssName}`,
       interactive ? `<script type="module" src="/engineering/${scripts[interactive]}"></script>` : ''));
   }));
 
@@ -140,6 +145,7 @@ export async function writeEngineeringSite(root, dist, commit) {
   const peak = new Intl.NumberFormat('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const a=networkStudy(example('A')), b=networkStudy(example('B')), trip=b.evaluate('F1',68,76);
   const home = (await readFile(join(root, 'index.html'), 'utf8'))
+    .replace('{{P4_HOME}}','('+initHome.toString()+')('+JSON.stringify(await cases())+')')
     .replaceAll('{{A_PEAK}}',peak.format(a.evaluate().loading))
     .replaceAll('{{B_PEAK}}',peak.format(b.evaluate().loading))
     .replaceAll('{{B_ENS}}',String(trip.ens)).replaceAll('{{B_CRITICAL}}',String(trip.critical));

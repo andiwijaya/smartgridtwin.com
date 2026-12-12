@@ -19,10 +19,12 @@ export async function session(width=1360,js=true){
   const ctx=await browser.newContext({baseURL:origin,viewport:{width,height:920},javaScriptEnabled:js,reducedMotion:'reduce',acceptDownloads:true});
   ctx.on('request',request=>{
     const wire=[request.url(),request.postData(),JSON.stringify(request.headers())].join('');
-    if(/PRIVATE-P3|INSTRUMENT-P3|SECRET-P3/.test(wire)) report.leaks.push(request.url());
+    if(/PRIVATE-P[34]|INSTRUMENT-P[34]|SECRET-P[34]/.test(wire)) report.leaks.push(request.url());
   });
   await ctx.route('https://www.googletagmanager.com/**',r=>r.abort());
   await ctx.route('https://www.google-analytics.com/**',r=>r.abort());
+  await ctx.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+  await ctx.route('**/cdn-cgi/rum*',r=>r.abort());
   const page=await ctx.newPage();
   page.on('pageerror',err=>report.errors.push(err.message));
   page.on('response',res=>{if(res.url().startsWith(origin)&&res.status()>=400)report.errors.push(res.status()+' '+res.url())});

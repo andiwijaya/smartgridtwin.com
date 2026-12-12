@@ -30,6 +30,8 @@ async function context(options = {}) {
   });
   ctx.on('page', page => page.on('pageerror', error => errors.push(error.message)));
   await ctx.route('https://www.googletagmanager.com/**', route => route.abort());
+  await ctx.route('https://static.cloudflareinsights.com/**',route=>route.abort());
+  await ctx.route('**/cdn-cgi/rum*',route=>route.abort());
   if (!live) await ctx.route(`${origin.origin}/**`, async route => {
     const path = new URL(route.request().url()).pathname;
     const file = path.endsWith('/') ? `${path}index.html` : path;

@@ -16,6 +16,8 @@ const report = {origin: origin.href, requests: target ? 'network' : 'built artif
 
 async function configure(context, {tagDisabled = false} = {}) {
   await context.route('https://www.googletagmanager.com/**', route => tagDisabled ? route.abort() : route.fulfill({status: 200, contentType: 'text/javascript', body: ''}));
+  await context.route('https://static.cloudflareinsights.com/**',route=>route.abort());
+  await context.route('**/cdn-cgi/rum*',route=>route.abort());
   if (target) return;
   await context.route(`${origin.origin}/**`, async route => {
     const url = new URL(route.request().url());

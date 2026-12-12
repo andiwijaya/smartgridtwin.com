@@ -16,6 +16,7 @@
     "test:workspace": "node test/browser-workspace.mjs",
     "test:home": "node test/browser-home.mjs",
     "test:arunika-p3": "node test/browser-arunika-p3.mjs",
+    "test:arunika-p4": "node test/browser-arunika-p4.mjs",
     "test:review": "node test/browser-review.mjs"
   },
   "dependencies": {
