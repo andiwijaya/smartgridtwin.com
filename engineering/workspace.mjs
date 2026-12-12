@@ -1,3 +1,4 @@
+import {display} from '../locales/display.mjs';
 import {assetId} from './project-model.mjs';
 import {el, saveFile} from './engineering-ui.mjs';
 import {importProject, newProject, projectFileText} from './project-files.mjs';
@@ -21,7 +22,7 @@ async function renderProjects() {
     });
     get('project-list').replaceChildren(...(nodes.length ? nodes : [el('li', 'Belum ada proyek di perangkat ini.')]));
   } catch (error) {
-    status.textContent = `Daftar proyek tidak dapat dibaca. ${error.message}`;
+    status.textContent = `Daftar proyek tidak dapat dibaca. ${display(error.message)}`;
   }
 }
 
@@ -31,7 +32,7 @@ async function launch(project) {
     location.assign(projectPath(project.id));
   } catch (error) {
     const name = `${project.id}.json`;
-    status.textContent = `Penyimpanan gagal. ${error.message} `;
+    status.textContent = `Penyimpanan gagal. ${display(error.message)} `;
     const backup = el('button', 'Unduh proyek JSON');
     backup.type = 'button';
     backup.addEventListener('click', () => saveFile(name, projectFileText(project), 'application/json'));
@@ -48,7 +49,7 @@ if (root.dataset.workspace === 'launcher') {
     try {
       await launch(await newProject(name));
     } catch (error) {
-      status.textContent = error.message;
+      status.textContent = display(error.message);
     } finally {
       controls.disabled = false;
     }
@@ -62,7 +63,7 @@ if (root.dataset.workspace === 'launcher') {
       if (file.size > 20_000_000) throw new RangeError('Berkas proyek melebihi batas 20 MB.');
       await launch(await importProject(await file.text()));
     } catch (error) {
-      status.textContent = `Impor gagal. ${error.message}`;
+      status.textContent = `Impor gagal. ${display(error.message)}`;
     } finally {
       controls.disabled = false;
       get('import-project').value = '';
@@ -78,6 +79,6 @@ if (root.dataset.workspace === 'launcher') {
     if (!project) throw new RangeError('Proyek ini belum ada di perangkat. Buka proyek dari berkas atau duplikat Arunika.');
     setupProjectEditor(project, root.dataset.build);
   } catch (error) {
-    status.textContent = error.message;
+    status.textContent = display(error.message);
   }
 }

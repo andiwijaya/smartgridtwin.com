@@ -1,0 +1,16 @@
+[data-has-locale] {flex-wrap:wrap}
+.locale {display:inline-flex; align-items:center; flex:0 0 auto; gap:2px; background:#edf4ed; border:1px solid #b7cbbd; border-radius:10px; padding:3px; vertical-align:middle; letter-spacing:.02em}
+.locale>a,.locale>span {margin:0; display:grid; place-items:center; padding:0; width:34px; height:28px; background:none; color:#244836; text-decoration:none; font:700 12px/1 system-ui,sans-serif; border:0; border-radius:7px}
+.locale>span[aria-current] {background:#235641;color:white}
+.locale>a:hover,.locale>a:focus-visible {background:#d3e6db; color:#123726; text-decoration:underline}
+.local-file{display:inline-grid;position:relative;min-width:0;max-width:100%;vertical-align:middle}
+.local-file>span{display:block;padding:.65em .9em;color:#214537;background:#f8faf4;border:1px solid #90a995;border-radius:.5em;overflow-wrap:anywhere}
+.local-file>input[type=file]{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;margin:0;opacity:0}
+.local-file:focus-within>span{outline:3px solid #b56813}
+.local-file>input:disabled+span{opacity:.65}
+.locale>a:focus-visible {outline:3px solid #ca7110;outline-offset:1px}
+@media(max-width:650px){
+  [data-has-locale]>.locale {margin-left:auto}
+  [data-has-locale] {gap:6px; padding-block:7px; height:auto}
+  [data-has-locale]>nav {flex-wrap:wrap}
+}

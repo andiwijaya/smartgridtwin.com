@@ -1,26 +1,27 @@
+import {display} from '../locales/display.mjs';
 import {csvValue} from './study.mjs';
 export const fmt=(x,p=5)=>Number.isFinite(x)?x.toLocaleString('id-ID',{maximumFractionDigits:p}):'—';
 export const time=t=>t==null?'—':[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(a=>('0'+a).slice(-2)).join(':');
 export const label=k=>({pass:'PASS · Memenuhi',fail:'FAIL · Melanggar',unknown:'UNKNOWN · Belum lengkap'})[k]??'—';
 export const esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const val=v=>typeof v==='number'?fmt(v,6):esc(v);
+const val=v=>typeof v==='number'?fmt(v,6):esc(display(v));
 export const table=(titles,rows,none='Belum tersedia pada run ini')=>!rows.length?'<p>'+esc(none)+'</p>':
  '<div class="table-wrap" tabindex="0"><table><thead><tr>'+titles.split('|').map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(r=>'<tr>'+r.map(v=>'<td>'+val(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 export function diagram(r){
   if(!r?.valid)return '<p>Tahap belum terhitung</p>';
   return '<figure class="power-tree"><figcaption>'+time(r.t)+' WIB · '+esc(r.asset?r.asset+' lepas':'Normal')+'</figcaption>'+
-    r.supplies.map(s=>'<div><b>'+esc(s.id)+' · '+fmt(s.p,3)+' MW</b> → '+r.loads.filter(a=>a.source===s.id).map(a=>esc(a.bus)+' '+fmt(a.served)+' MW').join(' + ')+'</div>').join('')+
+    r.supplies.map(s=>'<div><b>'+esc(display(s.id))+' · '+fmt(s.p,3)+' MW</b> → '+r.loads.filter(a=>a.source===s.id).map(a=>esc(display(a.bus))+' '+fmt(a.served)+' MW').join(' + ')+'</div>').join('')+
     '<div>Tanpa layanan · '+(r.loads.filter(a=>a.p-a.served>1e-9).map(a=>esc(a.id)+' '+fmt(a.p-a.served)+' MW').join(' + ')||'Tidak ada')+'</div></figure>';
 }
 export function stages(result){
   return table('Awal WIB|Akhir|Lepas|Minta MW|Layanan MW|PV MW|Rugi MW|ENS MWh|BESS MWh',result.rows.map(r=>[
-    time(r.t),time(r.end),r.valid?r.asset??'Utuh':r.reason,r.request,r.served,r.generated,r.loss,r.ens,r.stored]));
+    time(r.t),time(r.end),r.valid?r.asset??'Utuh':display(r.reason),r.request,r.served,r.generated,r.loss,r.ens,r.stored]));
 }
 function dump(v){
   if(v==null||typeof v!=='object')return '<p>'+esc(v)+'</p>';
   if(Array.isArray(v)&&!v.length)return '';
-  return table('Parameter|Nilai',Object.entries(v).map(([key,val])=>[key,val!==null&&typeof val==='object'?JSON.stringify(val):val]));
+  return table('Parameter|Nilai',Object.entries(v).map(([key,val])=>[display(key),val!==null&&typeof val==='object'?JSON.stringify(val):typeof val==='boolean'?display(String(val)):val]));
 }
 function compareReport(r,d){
   const c=r.comparison,z=r.fit;
@@ -42,7 +43,7 @@ export function sections(r){
     JSON.stringify(v.loads?.map(a=>a.source))!==JSON.stringify(rows[i-1]?.loads?.map(a=>a.source)));
   const groups=[
     ['Keputusan studi',info('Penerimaan proyek',label(p.status),p.field)+info('Normal',label(n.status),'Gangguan',label(e.status),'ENS total / kritis',fmt(e.ens)+' / '+fmt(e.critical)+' MWh')+
-      info([...p.violations,...p.missing].join(' · ')||'Semua kewajiban tersedia',r.findings.filter(f=>f.state!=='Ditutup').length+' temuan belum ditutup')],
+      info([...p.violations,...p.missing].map(display).join(' · ')||'Semua kewajiban tersedia',r.findings.filter(f=>f.state!=='Ditutup').length+' temuan belum ditutup')],
     ['Basis desain dan syarat',info(b.name,rev.reason,new Date(b.basis.start).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB','96 × 15 menit',b.model.baseKV+' kV')+info(d.baseline?.id,d.baseline?.reason)+
       table('Syarat|Sumber|Batas|Bukti',d.baseline?.rules.map(v=>[v.id,v.source,v.limit,v.evidence])??[])+info('Vmin / Vmax (pu)',b.basis.criteria.minPu,b.basis.criteria.maxPu,'Loading (%)',b.basis.criteria.maxLoading,'ENS (MWh)',b.basis.criteria.maxEns)],
     ['Diagram pasokan',views.map(diagram).join('')],
@@ -59,7 +60,7 @@ export function sections(r){
     ['Kapasitas dan target',q?info(q.id,q.label,q.best,'Target',q.options.max)+table('Target|Keputusan|Loading %|Margin pp|ENS MWh|Gagal N-1',q.rows.map(v=>[JSON.stringify(v.combination),label(v.status),v.loading,v.margin,v.ens,v.failed])):info('Belum dilakukan pencarian') ],
     ['Alternatif dan sensitivitas',compareReport(r,d)],
     ['Temuan dan uji ulang',table('Aset|Dampak|Sebab|Status|Run asal',r.findings.map(f=>[f.asset,f.level,f.cause,f.state,f.sourceRun]))+
-      table('Kunci|Waktu|Pemilik|Tenggat|Tindakan|Keputusan',r.findings.flatMap(f=>f.history.map(h=>[f.key,h.at,h.owner,h.due,h.note,h.state+' '+(h.reason||'')])),'Belum ada tindakan lokal')],
+      table('Kunci|Waktu|Pemilik|Tenggat|Tindakan|Keputusan',r.findings.flatMap(f=>f.history.map(h=>[f.key,h.at,h.owner,h.due,h.note,display(h.state)+' '+display(h.reason||'')])),'Belum ada tindakan lokal')],
     ['Validasi pengukuran',!l?info('Belum ada bukti pengukuran'):info(l.metadata.instrument,l.metadata.source,l.metadata.origin,label(l.status),l.source,l.normalized)+
        info('Resolusi',l.metadata.resolution,'Ketidakpastian',l.metadata.uncertainty,'Toleransi',l.metadata.tolerance,l.reasons.join(', '))+
        table('Aset|Kanal|Unit|Wajib|Pasangan|Hilang|Ditolak|MAE|RMSE',l.channels.map(c=>[c.asset,c.metric,c.unit,c.expected,c.paired,c.missing,c.rejected,c.stats?.mae,c.stats?.rmse]))+dump(l.rejected)],
@@ -95,8 +96,8 @@ export function reportCSV(r){
     }
   }
   for(const f of r.findings){
-    record(f.scenario,{t:f.first,end:f.worst},f.asset,f.metric,f.value,f.unit,f.state);
-    for(const h of f.history)record('action',{},f.key,h.owner,h.note,h.at,h.state);
+    record(f.scenario,{t:f.first,end:f.worst},f.asset,f.metric,f.value,f.unit,display(f.state));
+    for(const h of f.history)record('action',{},f.key,h.owner,h.note,h.at,display(h.state));
   }
   for(const c of r.lab?.channels??[])for(const v of c.pairs)for(const k of ['value','sim','error'])record('lab',v,c.asset,c.metric+' '+k,v[k],c.unit,r.lab.status);
   for(const v of r.sweep?.rows??[])record('sweep',{...v,t:v.start},v.asset,'ENS',v.ens,'MWh',v.status);

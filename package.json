@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.mjs tests/*.test.mjs",
     "qa": "node tools/serve-pilot.mjs",
     "test:browser": "node test/browser-pilot.mjs",
+    "test:locales": "node test/check-locales.mjs && node test/browser-locales.mjs",
     "test:analytics": "node test/browser-analytics.mjs",
     "test:engineering": "node test/browser-engineering.mjs",
     "test:workspace": "node test/browser-workspace.mjs",
@@ -24,6 +25,8 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "acorn": "^8.15.0",
+    "esbuild": "0.25.12",
+    "parse5": "^7.3.0"
   }
 }

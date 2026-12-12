@@ -40,7 +40,7 @@ function write(element, value) {
 
 function clockAt(elapsed) {
   const minutes = (START_MINUTE + Math.floor(elapsed)) % DAY_MINUTES;
-  return [Math.floor(minutes / 60), minutes % 60].map(part => String(part).padStart(2, '0')).join('.');
+  return [Math.floor(minutes / 60), minutes % 60].map(part => String(part).padStart(2, '0')).join(document.documentElement.lang === 'en' ? ':' : '.');
 }
 
 function duration(minutes) {

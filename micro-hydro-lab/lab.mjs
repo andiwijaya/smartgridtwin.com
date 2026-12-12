@@ -36,7 +36,7 @@ function write(id, value) {
 
 function timeAt(minute) {
   const clockMinute = (START_MINUTE + minute) % MISSION_MINUTES;
-  return [Math.floor(clockMinute / 60), clockMinute % 60].map(n => String(n).padStart(2, '0')).join('.');
+  return [Math.floor(clockMinute / 60), clockMinute % 60].map(n => String(n).padStart(2, '0')).join(document.documentElement.lang === 'en' ? ':' : '.');
 }
 
 function duration(minutes) {
@@ -47,6 +47,7 @@ function duration(minutes) {
 
 function describeChange(previous, next) {
   const flowDirection = next.inflowLps > previous.inflowLps ? 'naik' : 'turun';
+  if (document.documentElement.lang === 'en') return `River flow changed from ${previous.inflowLps} to ${next.inflowLps} L/s. Village demand is now ${kw(next.demandW)} kW.`;
   return `Debit sungai ${flowDirection} dari ${previous.inflowLps} ke ${next.inflowLps} L/s. Kebutuhan desa kini ${kw(next.demandW)} kW.`;
 }
 

@@ -19,13 +19,13 @@ export function recordStudyEvent(event) {
   if (!initialized) {
     initialized = true;
     tag('js', new Date());
-    tag('config', measurementId, {send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+    tag('config', measurementId, {site_language: document.documentElement.lang, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
     const loader = document.createElement('script');
     loader.async = true;
     loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
     document.head.append(loader);
   }
-  tag('event', event, {page_location: `${location.origin}${location.pathname}`, page_referrer: ''});
+  tag('event', event, {site_language: document.documentElement.lang, page_location: `${location.origin}${location.pathname}`, page_referrer: ''});
 }
 
 const preference = document.getElementById('study-analytics');

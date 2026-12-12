@@ -1,3 +1,4 @@
+import {display} from '../locales/display.mjs';
 import {saveFile} from './engineering-ui.mjs';
 import {template,layer,line,validate,ref,revision,readRevision,importProfile,allLocal,getLocal,putLocal,proposalSchema} from './proposal.mjs';
 import {execute,update,action,readSnapshot,unpack,partition,schema} from './decision.mjs';
@@ -11,11 +12,11 @@ const stages=['Ringkasan','Model & aset','Alternatif','Studi','Temuan','Validasi
 const hashExamples=['A','B','C','D','E','F','gabungan','lab','laporan'];
 let d,rev,run,prior,origin,ctrl,stored=null,tab=0,selected=61200,mode='Contoh sintetis',dataset=null,caseView=null;
 let config={id:'',min:0,max:180,step:1,scope:'normal',combinations:''};
-const tell=s=>$('message').textContent=s;
+const tell=s=>$('message').textContent=display(s);
 const stringify=x=>esc(JSON.stringify(x,null,2));
 const opts=(list,value)=>list.map(item=>{
   const [id,title]=Array.isArray(item)?item:[item,item];
-  return '<option value="'+esc(id)+'" '+(id===value?'selected':'')+'>'+esc(title)+'</option>';
+  return '<option value="'+esc(id)+'" '+(id===value?'selected':'')+'>'+esc(display(title))+'</option>';
 }).join('');
 const button=(id,text)=>'<button type="button" id="'+id+'">'+esc(text)+'</button>';
 const group=(title,body)=>'<section class="panel"><h2>'+esc(title)+'</h2>'+body+'</section>';
@@ -50,7 +51,7 @@ const quoteStatus=(k)=>'<strong class="flag '+k+'">'+esc(label(k))+'</strong>';
 function summary(){
   if(!run)return group('Draf belum dihitung','<p>Studi dan keputusan lama dilepas sejak perubahan terakhir.</p>'+button('run-now','Hitung normal dan gangguan'));
   const {normal:n,event:e,project:p}=run;
-  return group('Penerimaan proyek · '+d.code,quoteStatus(p.status)+'<p>'+esc([...p.violations,...p.missing].join(' · '))+' · '+esc(p.field)+'</p>'+
+  return group('Penerimaan proyek · '+d.code,quoteStatus(p.status)+'<p>'+esc([...p.violations,...p.missing].map(display).join(' · '))+' · '+esc(display(p.field))+'</p>'+
     '<dl class="p4-kpi">'+stat('Loading normal',fmt(n.loading)+'%')+stat('Permintaan puncak',fmt(Math.max(...n.rows.filter(r=>r.valid).map(r=>r.request)))+' MW')+
     stat('ENS gangguan',fmt(e.ens)+' MWh')+stat('Termasuk kritis',fmt(e.critical)+' MWh')+'</dl>'+
     table('Keadaan|Status|Cakupan s|Vmin pu|Vmax pu|Rugi MWh|Surya MWh|Dipangkas MWh|Defisit EV MWh',[n,e].map((a,i)=>[
@@ -73,7 +74,7 @@ function timeline(){
       table('Aset|P MW|Q MVAr|Arus A|Loading %|Rugi MW',a.flows.map(v=>[v.id,v.mw,v.mvar,v.currentA,v.loading,v.lossMw]),'Tidak ada jalur aktif')+
       table('Sumber|P MW|Q MVAr|Awal MW|Awal MVAr|MVA',a.supplies.map(v=>[v.id,v.p,v.q,v.priorMW,v.priorMvar,v.mva]))+
       table('Jalur|Keputusan|Sisa MVA|Tegangan pu|Loading %',a.attempts.map(v=>[v.id,v.reason||'Transfer',v.remaining,v.v,v.loading]),'Tanpa alih pasokan')+
-      '<p>BESS '+fmt(a.stored)+' MWh · Isi '+fmt(a.charge)+' MW · Keluar '+fmt(a.discharge)+' MW · Residu '+fmt(a.residual,9)+' MW</p>':'<p>'+esc(a.reason)+'</p>')+
+      '<p>BESS '+fmt(a.stored)+' MWh · Isi '+fmt(a.charge)+' MW · Keluar '+fmt(a.discharge)+' MW · Residu '+fmt(a.residual,9)+' MW</p>':'<p>'+esc(display(a.reason))+'</p>')+
       table('Grup|ENS MWh|Putus|Pulih penuh|Bertahan|Interupsi|Durasi s',e.customers.map(v=>[v.id,v.ens,time(v.firstLoss),time(v.restored),time(v.sustained),v.interruptions,v.seconds]));
   return group('Diagram dan layanan · '+time(a.t)+'–'+time(a.end)+' WIB',body);
 }
@@ -90,14 +91,14 @@ function editor(){
   }).join('');
   return group('Lapisan permintaan dan pembangkitan',row(button('new-load','+ Beban')+button('new-ev','+ EV')+button('new-pv','+ PLTS')+link('Cari kapasitas',3))+
     '<p>CSV berzona dengan timestamp,factor atau timestamp,MW,MVAr atau timestamp,kW,kvar. P/Q dinormalisasi pada target aktif.</p>')+layers+
-    group('Rating dan impedansi',d.design.model.branches.map((v,i)=>'<h3>'+esc(v.id+' · '+v.from+' → '+v.to)+'</h3>'+form('design.model.branches.'+i,[['ratingMVA','Rating MVA'],['rOhm','R Ω'],['xOhm','X Ω']])).join(''))+
+    group('Rating dan impedansi',d.design.model.branches.map((v,i)=>'<h3>'+esc(v.id+' · '+display(v.from)+' → '+display(v.to))+'</h3>'+form('design.model.branches.'+i,[['ratingMVA','Rating MVA'],['rOhm','R Ω'],['xOhm','X Ω']])).join(''))+
     group('Kebijakan PLTS',form('policy',[['exportMW','Ekspor maksimum MW'],['curtail','Pangkas di sumber'],['curtailMWh','Batas pemangkasan MWh']]))+
     row(button('run-now','Uji revisi')+link('Periksa sumber dan baterai',2));
 }
 function alternatives(){
   return group('Gangguan tunggal · detik sejak 00.00 WIB',form('event',[['asset','Aset lepas',assets()],['start','Mulai, s'],['end','Akhir eksklusif, s']])+
     '<p>Penghubung lokal hanya memasok bus tujuan terisolasi. Urutan prioritas menaik, kritis lebih dahulu. Gunakan rentang detik seperti [[63000,64800]] untuk waktu tidak tersedia.</p>'+button('new-line','+ Jalur cadangan'))+
-    d.links.map((l,i)=>group(l.id+' → '+l.bus,form('links.'+i,[['bus','Bus',buses()],['limit','Maksimum layanan MW'],['sourceMVA','Sumber MVA'],['ratingMVA','TIE MVA'],['rOhm','R Ω'],['xOhm','X Ω'],['delay','Tunda detik'],['priorMW','Awal MW'],['priorMvar','Awal MVAr'],['priority','Prioritas'],['criticalOnly','Hanya kritis'],['dependsOn','Dependensi',[['','Independen'],...assets(),...d.links.filter(a=>a!==l).map(a=>a.id)]],['off','Rentang tak tersedia']])+button('remove-line-'+i,'Hapus jalur'))).join('')+
+    d.links.map((l,i)=>group(l.id+' → '+display(l.bus),form('links.'+i,[['bus','Bus',buses()],['limit','Maksimum layanan MW'],['sourceMVA','Sumber MVA'],['ratingMVA','TIE MVA'],['rOhm','R Ω'],['xOhm','X Ω'],['delay','Tunda detik'],['priorMW','Awal MW'],['priorMvar','Awal MVAr'],['priority','Prioritas'],['criticalOnly','Hanya kritis'],['dependsOn','Dependensi',[['','Independen'],...assets(),...d.links.filter(a=>a!==l).map(a=>a.id)]],['off','Rentang tak tersedia']])+button('remove-line-'+i,'Hapus jalur'))).join('')+
     group('BESS ekuivalen',form('battery',[['enabled','Aktif'],['bus','Bus',buses()],['kw','Daya kW'],['mva','MVA'],['mwh','Energi MWh'],['initial','SOC awal %'],['min','SOC minimum %'],['efficiency','Efisiensi pelepasan'],['chargeMW','Isi ulang MW'],['chargeEfficiency','Efisiensi isi']]))+
     group('Biaya opsional',d.cost?form('cost',[['amount','Investasi'],['currency','Mata uang'],['year','Tahun harga']])+button('no-cost','Hapus biaya'):button('cost','Tambah biaya'))+
     row(button('run-now','Hitung ulang')+link('Cakupan studi',3));
@@ -116,7 +117,7 @@ function study(){
         field('step4','Langkah',config.step,'number')+choose('scope4','Cakupan',[['normal','Normal'],['window','Normal dan N-1'],['sweep','Normal dan sapuan']],config.scope))+
       '<label>Daftar eksplisit opsional, satu nilai per lapisan sesuai urutan<input id="combinations" placeholder="[[3.3,3],[3.3,4]]" value="'+esc(config.combinations)+'"></label>'+
       row(button('search4','Hitung semua kandidat')+'<output id="estimate"></output>')+
-      (q?'<p id="capacity4">'+q.label+' · '+fmt(q.best)+' · rentang '+esc(JSON.stringify(q.ranges))+' · '+q.rows.length+'/'+q.expected+'</p>'+
+      (q?'<p id="capacity4">'+esc(display(q.label))+' · '+fmt(q.best)+' · rentang '+esc(JSON.stringify(q.ranges))+' · '+q.rows.length+'/'+q.expected+'</p>'+
         row(choose('pick4','Pilih target',q.rows.map((v,i)=>[i,JSON.stringify(v.combination)+' · '+label(v.status)]))+button('apply4','Promosikan dan uji baseline'))+
         table('Target|Keputusan|Puncak %|Margin pp|Jam WIB|Pembatas|N-1 gagal',q.rows.map(v=>[JSON.stringify(v.combination),label(v.status),v.loading,v.margin,time(v.peak?.t),v.findings.map(f=>f.asset).join(', ')||v.peak?.id,v.failed])):''))+
     group('Perkiraan tahunan bersyarat','<label>Populasi, frekuensi per tahun dan kejadian berbobot<textarea id="annual" rows="4">'+stringify(run?.annual?.input??{})+'</textarea></label>'+
@@ -125,13 +126,13 @@ function study(){
 let filter='',finding='';
 function findings(){
   if(!run)return summary();
-  const list=run.findings.filter(f=>[f.key,f.level,f.state,time(f.worst)].join(' ').toLowerCase().includes(filter.toLowerCase()));
+  const list=run.findings.filter(f=>[f.key,display(f.level),display(f.state),time(f.worst)].join(' ').toLowerCase().includes(filter.toLowerCase()));
   const f=list.find(x=>x.key===finding)??list[0];
   return group('Register tindakan · '+list.length,row(field('filter4','Aset, dampak, jam, skenario atau status',filter)+button('filter-go','Terapkan filter'))+
     table('Skenario|Aset|Syarat|Nilai|Batas|Unit|Margin|Awal|Terburuk|Total s|Terpanjang s|Status',list.map(a=>[a.scenario,a.asset,a.metric,a.value,a.limit,a.unit,a.margin,time(a.first),time(a.worst),a.duration,a.longest,a.state]))+
     (!f?'<p>Periksa cakupan dan kewajiban sebelum menarik kesimpulan.</p>':
-      row(choose('finding4','Temuan aktif',list.map(x=>x.key),f.key)+button('locate','Telusuri diagram'))+
-      '<p>'+esc(f.cause+' · '+f.level+' · '+f.sourceRun)+' · '+esc(f.state)+'</p>'+
+      row(choose('finding4','Temuan aktif',list.map(x=>[x.key,x.key.split('|').map(display).join(' · ')]),f.key)+button('locate','Telusuri diagram'))+
+      '<p>'+esc(display(f.cause)+' · '+display(f.level)+' · '+f.sourceRun)+' · '+esc(display(f.state))+'</p>'+
       grid(field('owner','Pemilik lokal',f.history.at(-1)?.owner??'')+field('due','Tenggat',f.history.at(-1)?.due??'','date')+field('action-note','Catatan tindakan',''))+
       button('act',({'Terbuka':'Tangani','Tinjau ulang':'Tangani kembali','Ditangani':'Minta uji ulang','Menunggu uji ulang':'Uji penutupan','Ditutup':'Sudah ditutup'})[f.state])+
       table('Waktu|Pemilik|Tindakan|Keputusan|Alasan',f.history.map(h=>[h.at,h.owner,h.note,h.state,h.reason]))));
@@ -153,7 +154,7 @@ function validation(){
       ['resolution','uncertainty','tolerance','clock'].map((k,i)=>field(k,['Resolusi','Ketidakpastian','Toleransi','Ketidakpastian waktu s'][i],m[k],'number')).join('')+
       choose('origin4','Asal',m.origin==='synthetic'?[['synthetic','Sintetis']]:[['synthetic','Sintetis'],['field','Lapangan · deklarasi lokal']],m.origin)+
       '<label>Wajib lapangan<input id="need-field" type="checkbox" '+(m.requireField?'checked':'')+'></label>')+button('validate4','Pasangkan dan nilai')+
-      (!l?'':'<p id="lab-status">'+label(l.status)+' · '+esc(l.reasons.join(', '))+' · '+l.rejected.length+' ditolak</p>'+
+      (!l?'':'<p id="lab-status">'+label(l.status)+' · '+esc(l.reasons.map(display).join(', '))+' · '+l.rejected.length+' ditolak</p>'+
         table('Aset|Kanal|Unit|Wajib|Ada|Valid|Tolak|Hilang|Bias|MAE|RMSE|Maks|Jam|R²',l.channels.map(c=>[c.asset,c.metric,c.unit,c.expected,c.available,c.paired,c.rejected,c.missing,c.stats?.bias,c.stats?.mae,c.stats?.rmse,c.stats?.max,time(c.worst),c.stats?.r2]))+
         table('Baris|Penolakan',l.rejected.map(v=>[v.line,v.reason]),'Tidak ada penolakan')+
         l.channels.map(c=>'<details><summary>'+esc(c.asset+' · '+c.metric)+'</summary>'+curve(c)+(c.matrix?'<p>Matriks 00/01/10/11 '+c.matrix.join(' / ')+'</p><pre>'+stringify(c.transitions)+'</pre>':'')+
@@ -193,7 +194,7 @@ async function task(fn){
   for(const el of [$('content4'),$('tabs'),$('proposal').querySelector('.panel')])el.inert=true;
   tell('Memeriksa…');
   try{await fn({signal,progress});if($('message').textContent==='Memeriksa…')tell('Siap.')}
-  catch(e){tell('Belum selesai · '+e.message)}
+  catch(e){tell('Belum selesai · '+display(e.message))}
   finally{
     ctrl=null;$('busy').hidden=true;
     for(const el of [$('content4'),$('tabs'),$('proposal').querySelector('.panel')])el.inert=false;
@@ -236,7 +237,7 @@ function estimate(){
     const events=config.scope==='normal'?0:assets().length*(config.scope==='sweep'?1+Math.floor((86400-d.event.end+d.event.start)/900):1);
     if(!Number.isInteger(n)||n<1||n>501||n*(1+events)>200000)throw Error('Batas 501 kandidat dan 200.000 kasus');
     $('estimate').textContent=n+' kandidat · '+n*(events+1)+' studi';$('search4').disabled=false;
-  }catch(e){$('estimate').textContent=e.message;$('search4').disabled=true}
+  }catch(e){$('estimate').textContent=display(e.message);$('search4').disabled=true}
 }
 async function refresh(){
   const items=await allLocal();

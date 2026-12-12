@@ -1,0 +1,206 @@
+{
+  "import": {
+    "id": "Impor",
+    "en": "Import"
+  },
+  "solar": {
+    "id": "Surya",
+    "en": "Solar"
+  },
+  "house": {
+    "id": "Rumah",
+    "en": "House"
+  },
+  "ev": {
+    "id": "EV",
+    "en": "EV"
+  },
+  "battery": {
+    "id": "Baterai",
+    "en": "Battery"
+  },
+  "loss": {
+    "id": "Rugi",
+    "en": "Loss"
+  },
+  "unusedSolar": {
+    "id": "Energi surya tak terpakai",
+    "en": "Unused solar energy"
+  },
+  "timestamp": {
+    "id": "Waktu (UTC)",
+    "en": "Time (UTC)"
+  },
+  "status": {
+    "id": "Status",
+    "en": "Status"
+  },
+  "supply": {
+    "id": "Pasokan",
+    "en": "Supply"
+  },
+  "maxFeeder": {
+    "id": "Pembebanan penyulang maksimum",
+    "en": "Max. feeder loading"
+  },
+  "maxLoading": {
+    "id": "Pembebanan maksimum",
+    "en": "Max. loading"
+  },
+  "request": {
+    "id": "Kebutuhan",
+    "en": "Demand"
+  },
+  "served": {
+    "id": "Terlayani",
+    "en": "Served"
+  },
+  "ENS": {
+    "id": "ENS",
+    "en": "ENS"
+  },
+  "cityRequest": {
+    "id": "Kebutuhan kota",
+    "en": "City demand"
+  },
+  "cityServed": {
+    "id": "Layanan kota",
+    "en": "City served"
+  },
+  "cityENS": {
+    "id": "ENS kota",
+    "en": "City ENS"
+  },
+  "factoryRequest": {
+    "id": "Kebutuhan pabrik",
+    "en": "Factory demand"
+  },
+  "factoryServed": {
+    "id": "Layanan pabrik",
+    "en": "Factory served"
+  },
+  "factoryENS": {
+    "id": "ENS pabrik",
+    "en": "Factory ENS"
+  },
+  "asset": {
+    "id": "Aset",
+    "en": "Asset"
+  },
+  "voltage": {
+    "id": "Tegangan",
+    "en": "Voltage"
+  },
+  "rating": {
+    "id": "Kapasitas nominal",
+    "en": "Rating"
+  },
+  "p": {
+    "id": "P",
+    "en": "P"
+  },
+  "q": {
+    "id": "Q",
+    "en": "Q"
+  },
+  "loading": {
+    "id": "Pembebanan",
+    "en": "Loading"
+  },
+  "current": {
+    "id": "Arus",
+    "en": "Current"
+  },
+  "bus": {
+    "id": "Bus",
+    "en": "Bus"
+  },
+  "pvAvailable": {
+    "id": "PV tersedia",
+    "en": "Available PV"
+  },
+  "demand": {
+    "id": "Kebutuhan",
+    "en": "Demand"
+  },
+  "delivered": {
+    "id": "Tersalurkan",
+    "en": "Delivered"
+  },
+  "soc": {
+    "id": "SOC",
+    "en": "SOC"
+  },
+  "fridgeENS": {
+    "id": "ENS kulkas",
+    "en": "Refrigerator ENS"
+  },
+  "wind": {
+    "id": "Angin",
+    "en": "Wind"
+  },
+  "generator": {
+    "id": "Generator",
+    "en": "Generator"
+  },
+  "tank": {
+    "id": "Tangki",
+    "en": "Tank"
+  },
+  "lampOut": {
+    "id": "Lampu padam",
+    "en": "Light outage"
+  },
+  "protection": {
+    "id": "Proteksi",
+    "en": "Protection"
+  },
+  "gate": {
+    "id": "Pintu air",
+    "en": "Gate"
+  },
+  "inflow": {
+    "id": "Debit masuk",
+    "en": "Inflow"
+  },
+  "turbine": {
+    "id": "Turbin",
+    "en": "Turbine"
+  },
+  "river": {
+    "id": "Sungai",
+    "en": "River"
+  },
+  "powerAvailable": {
+    "id": "Daya tersedia",
+    "en": "Available power"
+  },
+  "ens": {
+    "id": "ENS",
+    "en": "ENS"
+  },
+  "state": {
+    "id": "Keadaan",
+    "en": "State"
+  },
+  "pv": {
+    "id": "PV",
+    "en": "PV"
+  },
+  "criticalLoad": {
+    "id": "Beban kritis",
+    "en": "Critical load"
+  },
+  "gridImport": {
+    "id": "Impor jaringan",
+    "en": "Grid import"
+  },
+  "batteryCharge": {
+    "id": "Pengisian",
+    "en": "Charging"
+  },
+  "batteryDischarge": {
+    "id": "Pelepasan",
+    "en": "Discharging"
+  }
+}

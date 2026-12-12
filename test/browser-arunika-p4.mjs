@@ -239,15 +239,15 @@ async function evidence(){
     await p.fill('#owner','PRIVATE-P4');await p.fill('#due','2027-02-01');await p.fill('#action-note','=<script>SECRET-P4</script>');
     await press(p,'#act');
   };
-  await act();await act();await act();assert.match(await text(p,'#message'),/run baru/);
+  await act();await act();await act();assert.match(await text(p,'#message'),/pengujian baru/);
   await tab(p,1);
   const source=await snap(p,'open');const branches=source.revision.input.design.model.branches;
   await input(p,'design.model.branches.'+branches.findIndex(b=>b.id==='F1')+'.ratingMVA',40);await press(p,'#run-now');
   await tab(p,4);await act();const good=await snap(p,'retest');
   assert.equal(good.findings.find(f=>f.key===key).state,'Ditutup');assert.equal(good.project.status,'fail');
   await tab(p,5);await p.fill('#instrument','INSTRUMENT-P4');await p.fill('#expires','2001-01-01');await press(p,'#validate4');
-  assert.match(await text(p,'#lab-status'),/UNKNOWN/);
-  await p.fill('#expires','2099-01-01');await press(p,'#validate4');assert.match(await text(p,'#lab-status'),/PASS/);
+  assert.match(await text(p,'#lab-status'),/Belum lengkap/);
+  await p.fill('#expires','2099-01-01');await press(p,'#validate4');assert.match(await text(p,'#lab-status'),/Memenuhi/);
   await press(p,'#fit4');assert.match(await text(p,'#fit-score'),/1,05/);
   await photo(p,'validation');await press(p,'#save-result');
   const r=await snap(p,'report-snapshot');assert.equal(r.lab.channels.length,5);

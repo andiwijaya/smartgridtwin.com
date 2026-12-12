@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml',
 };
 const port = Number(process.env.SMARTGRID_QA_PORT ?? '4192');
 
@@ -23,7 +23,7 @@ createServer(async (request, response) => {
     const content = await readFile(file);
     response.writeHead(200, {'Content-Type': type, 'Cache-Control': 'no-store'}).end(content);
   } catch {
-    const page = await readFile(resolve(dist, '404.html')).catch(() => null);
+    const page = await readFile(resolve(dist, path.startsWith('/en/') ? 'en/404.html' : '404.html')).catch(() => null);
     response.writeHead(404, {'Content-Type': 'text/html'}).end(page ?? 'Build file unavailable');
   }
 }).listen(port, '127.0.0.1', () => {

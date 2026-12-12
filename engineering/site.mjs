@@ -1,3 +1,4 @@
+import {localePlugin} from '../tools/language.mjs';
 import {build} from 'esbuild';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -96,18 +97,23 @@ function methodology() {
   <ul><li><a href="/engineering/validation/reference-input.json">Input dan toleransi pembanding</a></li><li><a href="/engineering/validation/opendss-reference.json">Keluaran referensi OpenDSS</a></li><li><a href="https://opendss.epri.com/PowerFlow.html">Metode acuan EPRI OpenDSS</a></li></ul></section>${notes}</div>`;
 }
 
-export async function writeEngineeringSite(root, dist, commit) {
+export async function writeEngineeringSite(root, dist, commit, localizedAssets = new Map()) {
   const shared = join(dist, 'engineering');
   await mkdir(shared, {recursive: true});
   const stylesheet = Buffer.concat(await Promise.all(['site.css','proposal.css'].map(name=>readFile(join(root,'engineering',name)))));
   const cssName = `engineering-${createHash('sha256').update(stylesheet).digest('hex').slice(0, 12)}.css`;
   await writeFile(join(shared, cssName), stylesheet);
-  const bundle = await build({absWorkingDir: root, entryPoints: {worker:'engineering/study-worker.mjs',proposal:'engineering/proposal-ui.mjs',planning: 'engineering/planning-ui.mjs', study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs', workspace: 'engineering/workspace.mjs'}, outdir: shared,
-    entryNames: '[name]-[hash]', format: 'esm', target: 'es2022', bundle: true, minify: true, metafile: true});
-  const scripts = Object.fromEntries(Object.keys(bundle.metafile.outputs).map(path => {
-    const file = path.split('/').at(-1);
-    return [file.split('-')[0], file];
-  }));
+  async function scriptsFor(lang) {
+    const bundle = await build({absWorkingDir: root, plugins:[localePlugin(root,lang)], entryPoints: {worker:'engineering/study-worker.mjs',proposal:'engineering/proposal-ui.mjs',planning: 'engineering/planning-ui.mjs', study: 'engineering/app.mjs', privacy: 'engineering/telemetry.mjs', workspace: 'engineering/workspace.mjs'}, outdir: shared,
+      entryNames: '[name]-[hash]', format: 'esm', target: 'es2022', bundle: true, minify: true, metafile: true});
+    return Object.fromEntries(Object.keys(bundle.metafile.outputs).map(path => {
+      const file = path.split('/').at(-1);
+      return [file.split('-')[0], file];
+    }));
+  }
+  const scripts = await scriptsFor('id');
+  const en = await scriptsFor('en');
+  for (const key of Object.keys(scripts)) localizedAssets.set('/engineering/'+scripts[key],'/engineering/'+en[key]);
   const validation = join(shared, 'validation');
   await mkdir(validation, {recursive: true});
   await writeFile(join(shared,'arunika-grid.png'),await readFile(join(root,'engineering/validation/arunika-grid.png')));

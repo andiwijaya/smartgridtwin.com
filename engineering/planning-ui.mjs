@@ -1,17 +1,19 @@
+import {display} from '../locales/display.mjs';
 import {example,standby,networkStudy,clock,slots,validateDesign} from './restoration.mjs';
 import {candidateGrid,capacityDefaults,profileCSV,search,effective} from './capacity.mjs';
 import {designTable,planRun,planningCSV,verifyPlan} from './planning.mjs';
 import {pairCases,windows} from './sweep.mjs';
 import {arunikaBaseline} from './acceptance.mjs';
 import {listProjects,openProject} from './project-storage.mjs';
-import {decisions} from './review-rules.mjs';
+import {decisions as decisionText} from './review-rules.mjs';
 import {canonicalJson} from './study.mjs';
 import {el,saveFile} from './engineering-ui.mjs';
 
+const decisions=Object.fromEntries(Object.entries(decisionText).map(([id,name])=>[id,display(name)]));
 const $=id=>document.getElementById(id);
 const build=$('planning').dataset.build;
 const num=id=>$(id).valueAsNumber;
-const text=(id,v)=>$(id).textContent=v;
+const text=(id,v)=>$(id).textContent=display(v);
 const fmt=value=>Number.isFinite(value)?value.toLocaleString('id-ID',{maximumFractionDigits:4}):'—';
 const at=i=>i==null?'—':clock(i);
 const say=v=>text('progress-status',v);
@@ -23,14 +25,14 @@ function changed(){
   $('paired').replaceChildren();
   if(active)text('identity','Input berubah · hasil historis '+active.sha256.slice(0,12)+'. Jalankan studi kembali.');
 }
-const option=(id,label)=>new Option(label,id);
+const option=(id,label)=>new Option(display(label),id);
 const button=(label,fn)=>{
   const node=el('button',label);
   node.onclick=()=>safe(fn);
   return node;
 };
 async function safe(fn){
-  try {await fn();} catch(e){say(e.message);$('progress-status').scrollIntoView({block:'center'});}
+  try {await fn();} catch(e){say(display(e.message));$('progress-status').scrollIntoView({block:'center'});}
 }
 function table(headers,rows,label='Nilai studi') {
   const box=el('div',undefined,'table-wrap');
@@ -83,7 +85,8 @@ function selectModel(id) {
   $('receiving').replaceChildren(...buses.map(k=>option(k,k)));
   $('bus').replaceChildren(...model.buses.map(l=>option(l.id,l.id)));
   if(buses.includes(b.bus)) $('receiving').value=b.bus;
-  if(buses.includes('Pabrik')) $('bus').value='Pabrik';
+  const factory = 'Pabrik';
+  if(buses.includes(factory)) $('bus').value=factory;
   $('branch-settings').replaceChildren();
   for(const l of model.branches.filter(l=>['F1','T1'].includes(l.id))){
     for(const key of ['ratingMVA','rOhm','xOhm']){
@@ -101,7 +104,7 @@ function selectModel(id) {
   profile=null;
   $('extra-profile').value='';
   text('profile-status','Profil bawaan');
-  text('basis',design.basis.provenance+' · Awal '+design.basis.start+' · jam relatif terhadap awal profil · '+model.branches.length+' cabang.');
+  text('basis',display(design.basis.provenance)+' · Awal '+design.basis.start+' · jam relatif terhadap awal profil · '+model.branches.length+' cabang.');
   estimates();
 }
 function draft(){
@@ -172,7 +175,7 @@ function diagram(r,design){
       path.append(el('span',line.from+' ─ '+line.id+(open?' × ':' → ')+line.to+(open?' · terputus':''),open?'off':'on'));
     }
     if(design.backup) path.append(el('span','S2 ─ TIE '+(row.transfer?'→ ':'○ ')+design.backup.bus+(row.transfer?' · pulih':' · terbuka'),row.transfer?'on':'off'));
-    description.textContent=label+' · '+at(row.i)+' · '+(row.valid?'Layanan '+fmt(row.served)+' MW · '+(row.cause||'ENS '+fmt(row.ens)+' MWh'):row.reason);
+    description.textContent=label+' · '+at(row.i)+' · '+(row.valid?'Layanan '+fmt(row.served)+' MW · '+(display(row.cause)||'ENS '+fmt(row.ens)+' MWh'):row.reason);
   }
   const states=[[r.before,'Sebelum'],[r.rows[0],'Awal'],[r.rows.find(row=>row.transfer),'Cadangan'],[r.after,'Sesudah']];
   for(const [row,label] of states) if(row) timeline.append(button(label,()=>view(row,label)));
@@ -263,7 +266,7 @@ function show(record,snapshot=false){
   text('result-heading',(snapshot?'Snapshot · ':'')+design.name+' · '+(output.rows?'Kapasitas '+options.mode:'Screening N-1'));
   text('identity',record.build+' · '+record.evaluatorVersion+' · '+record.createdAt+' · SHA-256 '+record.sha256.slice(0,14)+
     (record.replayOf?' · replay '+record.replayOf:''));
-  text('decision',(output.cancelled?'Parsial · dibatalkan. ':'')+'Penerimaan proyek '+decisions[acceptance.status]+' · '+acceptance.reason);
+  text('decision',(output.cancelled?'Parsial · dibatalkan. ':'')+'Penerimaan proyek '+decisions[acceptance.status]+' · '+display(acceptance.reason));
   if(output.rows){
     const unit=options.mode==='ev'?'unit':'MW';
     text('summary',state.label+' · '+fmt(state.best)+' '+unit+' · langkah '+fmt(options.step)+' · '+output.rows.length+'/'+state.expected+

@@ -26,7 +26,7 @@ export async function cases(){
 export function initHome(data){
   const $=id=>document.getElementById(id);
   const fmt=v=>Number(v).toLocaleString('id-ID',{maximumFractionDigits:3});
-  const clock=t=>String(Math.floor(t/3600)).padStart(2,'0')+'.'+String(t%3600/60).padStart(2,'0');
+  const clock=t=>String(Math.floor(t/3600)).padStart(2,'0')+(document.documentElement.lang==='en'?':':'.')+String(t%3600/60).padStart(2,'0');
   function render(){
     const code=$('design-home').value,asset=$('outage-home').value,backup='CD'.includes(code);
     $('delay-home').disabled=!backup;
@@ -44,7 +44,7 @@ export function initHome(data){
     $('fault').style.visibility=down?'visible':'hidden';
     $('fault').setAttribute('transform','translate('+(asset==='T1'?120:213)+' 155)');
     $('case-reading').textContent=clock(t)+' WIB · '+(down?asset+' lepas':'Jaringan utuh')+' · Kota '+fmt(city)+' MW · Pabrik '+fmt(plant)+' MW';
-    $('case-result').textContent='ENS '+fmt(ens)+' MWh · kritis '+fmt(critical)+' MWh · '+(status==='fail'?'Melanggar':status);
+    $('case-result').textContent='ENS '+fmt(ens)+' MWh · kritis '+fmt(critical)+' MWh · '+(status==='fail'?'Melanggar':status==='pass'?'Memenuhi':'Belum lengkap');
     $('case-hint').textContent=backup?'Alih pertama '+clock(rows[2][0])+' WIB · tunda '+delay+' menit':'Tanpa jalur kedua. Tunda tidak berlaku.';
     $('open-case').href='/workspace/usulan/#'+key;
   }

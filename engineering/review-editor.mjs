@@ -1,11 +1,13 @@
+import {display as present} from '../locales/display.mjs';
 import {baselineVersion} from './acceptance.mjs';
 import {drawLineTree, el, saveFile} from './engineering-ui.mjs';
 import {projectMetrics} from './project-model.mjs';
 import {reviewCsv, verifyReview} from './review-archive.mjs';
 import {observationHeader, parseMeasurements} from './review-observations.mjs';
-import {defaultRules, decisions, metrics, normalizePlan, normalizeRule, timeAt} from './review-rules.mjs';
+import {defaultRules, decisions as decisionText, metrics, normalizePlan, normalizeRule, timeAt} from './review-rules.mjs';
 import {reviewScope, reviewSides, runReview} from './review-run.mjs';
 
+const decisions = Object.fromEntries(Object.entries(decisionText).map(([k,v]) => [k, present(v)]));
 const get = id => document.getElementById(id);
 const field = (form, key) => form.elements.namedItem(key);
 const clock = value => value ? value.replace('T', ' ').replace(/:00\.000Z$/, ' UTC') : '—';
@@ -21,7 +23,7 @@ const originLabel = origin => origin === 'synthetic' ? 'Sintetis' : 'Pengukuran 
 const rowsOf = value => Object.entries(value);
 
 function options(select, list, current = select.value) {
-  select.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
+  select.replaceChildren(...list.map(([value, label]) => new Option(present(label), value)));
   if (list.some(([value]) => value === current)) select.value = current;
 }
 
@@ -36,7 +38,7 @@ function row(...cells) {
   const line = el('tr');
   for (const cell of cells) {
     const td = el('td');
-    td.append(cell instanceof Node ? cell : document.createTextNode(String(cell ?? '—')));
+    td.append(cell instanceof Node ? cell : document.createTextNode(String(present(cell) ?? '—')));
     line.append(td);
   }
   return line;
@@ -51,7 +53,7 @@ export function setupReview({state, persist, task, build}) {
   const planForm = get('review-rule');
   const runForm = get('review-run');
   const observationForm = get('review-observation');
-  const status = message => { get('review-status').textContent = message; };
+  const status = message => { get('review-status').textContent = present(message); };
   let planParent = null;
   let rules = defaultRules(state().revision.basis.criteria);
   let planDirty = false;
@@ -155,7 +157,7 @@ export function setupReview({state, persist, task, build}) {
       get('review-scope-time').textContent = req.screen
         ? `Jendela alternatif ${clock(timeAt(alternative.basis, req.start))} – ${clock(timeAt(alternative.basis, req.end))} · ${cases.length - 1} kandidat.`
         : 'Hanya operasi normal.';
-    } catch (error) { get('review-scope-time').textContent = error.message; }
+    } catch (error) { get('review-scope-time').textContent = present(error.message); }
     get('review-scope').replaceChildren(...cases.filter(item => item.asset).map(item => {
       const li = el('li');
       const label = el('label', `Kecualikan ${item.asset}`);

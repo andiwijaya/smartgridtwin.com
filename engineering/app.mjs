@@ -1,3 +1,5 @@
+import columns from '../locales/columns.json' with {type:'json'};
+import {display} from '../locales/display.mjs';
 import {studies} from './studies.mjs';
 import {columnNames, comparisonOf, createEvidence, exportCsv, fixtureChecksum, restoreComparison, runIdentity, runStudy} from './study.mjs';
 import {recordStudyEvent} from './telemetry.mjs';
@@ -15,20 +17,20 @@ let activeReference = study.reference;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = display(text);
   if (className) node.className = className;
   return node;
 }
 
 function select(options) {
   const input = element('select');
-  for (const [index, label] of options) input.add(new Option(label, index));
+  for (const [index, label] of options) input.add(new Option(display(label), index));
   return input;
 }
 
 function buildFields() {
   const preset = get('study-preset');
-  for (const [index, option] of study.alternatives.entries()) preset.add(new Option(option.label, index));
+  for (const [index, option] of study.alternatives.entries()) preset.add(new Option(display(option.label), index));
   preset.add(new Option('Pengaturan sendiri', 'custom'));
   for (const field of study.fields) {
     const label = element('label', field.label);
@@ -80,7 +82,7 @@ function useDemandReference(reference) {
   get('locked-basis').textContent = `Kebutuhan terkunci ${demand} MW · 09.00–21.00 WIB · interval 15 menit.`;
   if (study.id === 'sambungan-arunika') get('study-title').textContent = `Uji sambungan pabrik ${demand} MW di Arunika`;
   for (const [index, option] of study.alternatives.entries()) {
-    get('study-preset').options[index].text = option.label.replace('14 MW', `${demand} MW`);
+    get('study-preset').options[index].text = display(option.label).replace('14 MW', `${demand} MW`);
   }
 }
 
@@ -90,11 +92,11 @@ function time(minute) {
   const minuteOfDay = absolute % 1440;
   const hours = String(Math.floor(minuteOfDay / 60)).padStart(2, '0');
   const minutes = String(minuteOfDay % 60).padStart(2, '0');
-  return `${absolute >= 1440 ? 'Hari 2 · ' : ''}${hours}.${minutes}`;
+  return `${absolute >= 1440 ? 'Hari 2 · ' : ''}${hours}${document.documentElement.lang === 'en' ? ':' : '.'}${minutes}`;
 }
 
 function valueText(value, unit) {
-  return Number.isFinite(value) ? `${displayNumber.format(value)}${unit ? ` ${unit}` : ''}` : '—';
+  return Number.isFinite(value) ? `${displayNumber.format(value)}${unit ? ` ${display(unit)}` : ''}` : '—';
 }
 
 function metricCell(metric, unit, run, label) {
@@ -148,12 +150,21 @@ function resultsTable(reference, alternative) {
   }
 }
 
+function columnLabel(key) {
+  if (key === 'minute') return 'Waktu simulasi';
+  const lang = document.documentElement.lang;
+  const [field, unit] = key.split('_');
+  const title = columns[field]?.[lang] ?? field;
+  const symbols = {pct:'%', mps:'m/s', Lps:'L/s', min:lang==='en'?'min':'menit'};
+  return unit ? title + ' · ' + (symbols[unit] ?? unit) : title;
+}
+
 function detailTable(reference, alternative) {
   const head = get('detail-head');
   const body = get('detail-body');
   const fields = columnNames(reference, alternative);
   head.replaceChildren();
-  for (const name of ['Run', ...fields.map(key => key === 'minute' ? 'Waktu simulasi' : key.replaceAll('_', ' · '))]) {
+  for (const name of ['Run', ...fields.map(columnLabel)]) {
     const th = element('th', name);
     th.scope = 'col';
     head.append(th);
@@ -294,7 +305,7 @@ function renderDiagram(run, label, selected, minute) {
     const isolated = readings.filter(value => value.status === 'terisolasi' || value.status === 'terputus').length;
     const metric = row?.loading_pct === undefined ? valueText(row?.voltage_pu, 'p.u.') : valueText(row.loading_pct, '%');
     const disconnection = isolated ? ` Terisolasi atau terputus selama ${isolated * study.stepMinutes} menit.` : '';
-    summary.textContent = row ? `${id} · ${row.status} · ${metric} pada ${time(row.minute)}.${disconnection}` : `${id} · Tidak ada nilai untuk kondisi ini.${disconnection}`;
+    summary.textContent = row ? `${id} · ${display(row.status)} · ${metric} pada ${time(row.minute)}.${disconnection}` : `${id} · Tidak ada nilai untuk kondisi ini.${disconnection}`;
   }
 
   assets.replaceChildren(lineTree(root));
@@ -323,7 +334,7 @@ function runComparison() {
     if (get('study-detail').open) detailTable(reference, alternative);
     renderChart(reference, alternative);
     renderDiagram(alternative, 'Alternatif');
-    const note = [alternative.message, study.compareNote?.(reference, alternative)].filter(Boolean).join(' ');
+    const note = [display(alternative.message), display(study.compareNote?.(reference, alternative))].filter(Boolean).join(' ');
     get('study-note').textContent = note;
     get('study-note').hidden = !note;
     get('study-result-status').textContent = alternative.status === 'completed' ? 'Perbandingan selesai.' : 'Perhitungan tidak lengkap. Tinjau status dan tabel hasil.';
@@ -338,7 +349,7 @@ function runComparison() {
     get('form-status').textContent = '';
     recordStudyEvent('study_comparison');
   } catch (error) {
-    get('form-status').textContent = error.message;
+    get('form-status').textContent = display(error.message);
   }
 }
 
@@ -367,7 +378,7 @@ async function download(format) {
     }
     recordStudyEvent('study_export');
   } catch (error) {
-    get('form-status').textContent = `Ekspor gagal. ${error.message}`;
+    get('form-status').textContent = `Ekspor gagal. ${display(error.message)}`;
   }
 }
 
@@ -402,7 +413,7 @@ get('restore-json').addEventListener('change', async event => {
     runComparison();
     if (restored.rebased) get('form-status').textContent = 'Arsip memakai dua kebutuhan berbeda. Alternatif dijalankan kembali dengan acuan baru yang setara.';
   } catch (error) {
-    get('form-status').textContent = `Impor gagal. ${error.message}`;
+    get('form-status').textContent = `Impor gagal. ${display(error.message)}`;
   } finally {
     event.target.value = '';
   }

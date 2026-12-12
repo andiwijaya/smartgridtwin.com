@@ -31,7 +31,7 @@ try {
       assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://smartgridtwin.com/');
       assert.match(await p.locator('meta[property="og:description"]').getAttribute('content'),/N-1/);
     }
-    await p.getByRole('link',{name:'Buka Engineering Workspace'}).press('Enter');
+    await p.getByRole('link',{name:'Buka ruang kerja teknik'}).press('Enter');
     await p.waitForURL('**/workspace/');
     assert.equal(await p.locator('#project-list a').count(),0);
     await p.goBack();

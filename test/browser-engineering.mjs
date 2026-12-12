@@ -87,10 +87,10 @@ async function exportRoundTrip(page, context) {
     await clean.close();
   }
   await page.locator('#input-battery').selectOption('1');
-  assert.match(await page.locator('#study-result-status').textContent(), /Input diubah/);
+  assert.match(await page.locator('#study-result-status').textContent(), /Masukan diubah/);
   assert.ok(await page.getByRole('button', {name: 'Ekspor JSON'}).isDisabled());
   await run(page);
-  assert.match(await page.locator('#study-note').textContent(), /Energi akhir baterai kedua run berbeda/);
+  assert.match(await page.locator('#study-note').textContent(), /Energi akhir baterai kedua pengujian berbeda/);
 }
 
 try {
@@ -142,20 +142,20 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(pageUrl('/studi/'));
   for (const study of studies) {
-    const link = page.getByRole('link', {name: `Buka studi ${study.shortTitle}`, exact: true});
+    const link = page.getByRole('link', {name: `Buka studi ${study.shortTitle.replace("Feeder", "Penyulang")}`, exact: true});
     await link.click();
     await run(page);
     assert.equal(new URL(page.url()).pathname, `/studi/${study.id}/`);
     assert.match(await page.locator('link[rel=canonical]').getAttribute('href'), new RegExp(`/studi/${study.id}/$`));
     report.studies.push(study.id);
     if (study.id === 'sambungan-arunika') {
-      assert.match(await row(page, 'Loading feeder maksimum').innerText(), /139,88[\s\S]*F1[\s\S]*96,98/);
+      assert.match(await row(page, 'Pembebanan penyulang maksimum').innerText(), /139,88[\s\S]*F1[\s\S]*96,98/);
       assert.match(await row(page, 'Energi pabrik tidak terlayani').innerText(), /120 MWh/);
-      await row(page, 'Loading feeder maksimum').getByRole('button', {name: 'F1 · 17.00', exact: true}).first().click();
+      await row(page, 'Pembebanan penyulang maksimum').getByRole('button', {name: 'F1 · 17.00', exact: true}).first().click();
       assert.match(await page.locator('#diagram-summary').textContent(), /139,88/);
       await page.locator('#study-preset').selectOption('1');
       await run(page);
-      assert.match(await row(page, 'Loading feeder maksimum').innerText(), /90,48[\s\S]*Memenuhi/);
+      assert.match(await row(page, 'Pembebanan penyulang maksimum').innerText(), /90,48[\s\S]*Memenuhi/);
       if (evidence) await page.screenshot({path: join(evidence, 'arunika-desktop.jpg'), quality: 88, fullPage: true});
       const out = JSON.parse(await download(page, 'Ekspor JSON'));
       assert.ok(out.alternative.criteria.every(item => item.status === 'pass'));
@@ -174,7 +174,7 @@ try {
   const events = await page.evaluate(() => (window.dataLayer ?? []).filter(item => item[0] === 'event').map(item => [...item].slice(1)));
   if (['smartgridtwin.com', 'www.smartgridtwin.com'].includes(origin.hostname)) {
     assert.deepEqual(events.map(([name]) => name), ['study_open', 'study_comparison']);
-    for (const [, properties] of events) assert.deepEqual(properties, {page_location: pageUrl('/studi/ev-baterai/'), page_referrer: ''});
+    for (const [, properties] of events) assert.deepEqual(properties, {site_language:'id', page_location: pageUrl('/studi/ev-baterai/'), page_referrer: ''});
   }
   assert.deepEqual(errors, []);
   await context.close();

@@ -1,3 +1,4 @@
+import {display} from '../locales/display.mjs';
 import {drawLineTree, el, saveFile} from './engineering-ui.mjs';
 import {assetId, intervalCount, normalizeModel, projectMetrics, shortLabel} from './project-model.mjs';
 import {evaluateProject, newRevision, parseProfiles, profileCsv, profilePreview, projectCsv,
@@ -19,7 +20,7 @@ function numberText(value, unit = '') {
 }
 
 function options(select, entries, current = select.value) {
-  select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
+  select.replaceChildren(...entries.map(([value, label]) => new Option(display(label), value)));
   if (entries.some(([value]) => value === current)) select.value = current;
 }
 
@@ -45,7 +46,7 @@ export function setupProjectEditor(initial, build) {
   const root = get('project-editor');
   const status = get('workspace-status');
 
-  const report = message => { status.textContent = message; };
+  const report = message => { status.textContent = display(message); };
   const list = type => draft.model[columns[type]];
   const channels = () => draft.model.buses.map(bus => [bus.id, `${bus.id} · ${bus.label}`]);
   const loads = () => draft.model.loads.map(load => [load.id, `${load.id} · ${load.label}`]);
@@ -81,7 +82,7 @@ export function setupProjectEditor(initial, build) {
     profileRequest += 1;
     pendingProfile = null;
     get('profile-preview').hidden = true;
-    get('revision-summary').textContent = `Draf dari ${base.label}. Simpan revisi untuk menjalankan pengaturan ini.`;
+    get('revision-summary').textContent = `Draf dari ${display(base.label)}. Simpan revisi untuk menjalankan pengaturan ini.`;
     if (run) get('run-note').textContent = 'Draf berubah. Hasil yang terlihat berasal dari revisi sebelum perubahan.';
     report(message);
     canRun();
@@ -196,10 +197,10 @@ export function setupProjectEditor(initial, build) {
       detail.textContent = 'Pilih aset untuk membuka editor. Beban dan profil ditampilkan di tabel.';
     } catch (error) {
       get('project-tree').replaceChildren();
-      detail.textContent = `Diagram draf belum lengkap. ${error.message}`;
+      detail.textContent = `Diagram draf belum lengkap. ${display(error.message)}`;
     }
     const preview = profilePreview(draft.basis);
-    get('profile-current').textContent = `${draft.basis.provenance} · ${draft.basis.start} · 96 interval · puncak ${numberText(preview.peakKW, 'kW')}.`;
+    get('profile-current').textContent = `${display(draft.basis.provenance)} · ${draft.basis.start} · 96 interval · puncak ${numberText(preview.peakKW, 'kW')}.`;
   }
 
   function renderStudyForm() {
@@ -235,7 +236,7 @@ export function setupProjectEditor(initial, build) {
     get('profile-preview').hidden = true;
     get('project-name').value = project.name;
     get('project-heading').textContent = project.name;
-    get('revision-summary').textContent = `${base.label} · basis ${base.identity.basisSha256.slice(0, 12)} · model ${base.identity.modelSha256.slice(0, 12)}.`;
+    get('revision-summary').textContent = `${display(base.label)} · basis ${base.identity.basisSha256.slice(0, 12)} · model ${base.identity.modelSha256.slice(0, 12)}.`;
     for (const type of Object.keys(columns)) resetEditor(type);
     renderModel();
     renderStudyForm();
@@ -310,11 +311,11 @@ export function setupProjectEditor(initial, build) {
 
   function renderRun() {
     get('project-results').hidden = false;
-    get('run-heading').textContent = `Hasil studi · ${run.label}`;
+    get('run-heading').textContent = `Hasil studi · ${display(run.label)}`;
     get('run-decision').textContent = run.historical ? 'Ringkasan historis · belum diverifikasi ulang.' : run.comparison.status === 'different-basis'
       ? 'Tidak setara untuk keputusan desain. Hasil tiap basis tersedia sebagai analisis skenario.'
       : `Keputusan alternatif · ${verdict[run.comparison.verdict] ?? verdict.unknown}.`;
-    get('run-identity').textContent = `Acuan ${revisionById(project, run.referenceId).label} (${run.referenceIdentity.basisSha256.slice(0, 12)}) · alternatif ${revisionById(project, run.alternativeId).label} (${run.alternativeIdentity.basisSha256.slice(0, 12)}) · ${run.solverVersion}. Waktu hasil dalam UTC.`;
+    get('run-identity').textContent = `Acuan ${display(revisionById(project, run.referenceId).label)} (${run.referenceIdentity.basisSha256.slice(0, 12)}) · alternatif ${display(revisionById(project, run.alternativeId).label)} (${run.alternativeIdentity.basisSha256.slice(0, 12)}) · ${run.solverVersion}. Waktu hasil dalam UTC.`;
     get('run-note').textContent = [run.reference.message, run.alternative.message].filter(Boolean).join(' ');
     get('project-metrics').replaceChildren(...Object.entries({...projectMetrics, loading: ['Loading aset maksimum', '%']}).map(([key, [label, unit]]) => {
       const row = el('tr');
@@ -419,7 +420,7 @@ export function setupProjectEditor(initial, build) {
         el('li', `${load.id} → bus ${buses.get(load.id)} · puncak P ${numberText(Math.max(...load.samples.map(([p]) => p)), 'kW')}`)));
       get('profile-preview').hidden = false;
     } catch (error) {
-      if (request === profileRequest) report(`Impor CSV gagal. ${error.message}`);
+      if (request === profileRequest) report(`Impor CSV gagal. ${display(error.message)}`);
     } finally {
       if (request === profileRequest) get('profile-file').value = '';
     }

@@ -112,7 +112,7 @@ async function runWorkspace(page, ctx) {
   await exactText(page.locator('#run-decision'), /Melanggar/);
   assert.match(await row(page, 'Energi tidak terlayani (ENS)', '#project-metrics').innerText(), /120 MWh/);
   await page.getByRole('button', {name: 'Ubah F1', exact: true}).click();
-  await page.getByLabel('Rating (MVA)', {exact: true}).fill('40');
+  await page.getByLabel('Kapasitas nominal (MVA)', {exact: true}).fill('40');
   await page.getByLabel('R (Ω)', {exact: true}).fill('0.07');
   await page.getByLabel('X (Ω)', {exact: true}).fill('0.15');
   await page.locator('#branch-form').getByRole('button', {name: 'Terapkan perubahan'}).click();
@@ -122,7 +122,7 @@ async function runWorkspace(page, ctx) {
   await page.getByLabel('Revisi acuan').selectOption({label: 'Arunika awal'});
   await runProject(page);
   await exactText(page.locator('#run-decision'), /Memenuhi/);
-  assert.match(await row(page, 'Loading feeder maksimum', '#project-metrics').innerText(), /139,88[\s\S]*90,48/);
+  assert.match(await row(page, 'Pembebanan penyulang maksimum', '#project-metrics').innerText(), /139,88[\s\S]*90,48/);
   await screenshot(page, 'p1-desain.png');
   const reinforced = JSON.parse(await download(page, 'Ekspor bukti JSON', 'p1-penguatan.json'));
   assert.equal(reinforced.referenceIdentity.basisSha256, reinforced.alternativeIdentity.basisSha256);

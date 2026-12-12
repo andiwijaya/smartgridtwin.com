@@ -6,7 +6,12 @@
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
   gtag('js', new Date());
-  gtag('config', measurementId);
+  const site_language = document.documentElement.lang;
+  gtag('config', measurementId, {
+    site_language, page_location: location.origin + location.pathname,
+    page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+    allow_google_signals: false, allow_ad_personalization_signals: false
+  });
 
   const tag = document.createElement('script');
   tag.async = true;
@@ -18,7 +23,7 @@
     const link = event.currentTarget;
     const eventName = link.dataset.homeEvent;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === '_blank') {
-      gtag('event', eventName);
+      gtag('event', eventName, {site_language});
       return;
     }
 
@@ -32,7 +37,7 @@
       location.assign(link.href);
     }
     const fallback = setTimeout(openDestination, 350);
-    gtag('event', eventName, {event_callback: openDestination, event_timeout: 350});
+    gtag('event', eventName, {site_language, event_callback: openDestination, event_timeout: 350});
   }
 
   for (const link of document.querySelectorAll('a[data-home-event]')) {

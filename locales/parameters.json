@@ -1,0 +1,326 @@
+{
+  "id": {
+    "en": "ID",
+    "id": "ID"
+  },
+  "source": {
+    "en": "Source",
+    "id": "Sumber"
+  },
+  "profiles": {
+    "en": "Profiles",
+    "id": "Profil"
+  },
+  "profile": {
+    "en": "Profile",
+    "id": "Profil"
+  },
+  "standard": {
+    "en": "Standard",
+    "id": "Standar"
+  },
+  "end": {
+    "en": "End",
+    "id": "Akhir"
+  },
+  "speed": {
+    "en": "Speed",
+    "id": "Kecepatan"
+  },
+  "quieter": {
+    "en": "Lower wind",
+    "id": "Angin lebih lemah"
+  },
+  "equipment": {
+    "en": "Equipment",
+    "id": "Peralatan"
+  },
+  "turbine": {
+    "en": "Turbine",
+    "id": "Turbin"
+  },
+  "ratedW": {
+    "en": "Rated power (W)",
+    "id": "Daya nominal (W)"
+  },
+  "cutIn": {
+    "en": "Cut-in speed",
+    "id": "Kecepatan mulai"
+  },
+  "ratedSpeed": {
+    "en": "Rated speed",
+    "id": "Kecepatan nominal"
+  },
+  "cutOut": {
+    "en": "Cut-out speed",
+    "id": "Kecepatan penghentian"
+  },
+  "restartSpeed": {
+    "en": "Restart speed",
+    "id": "Kecepatan mulai ulang"
+  },
+  "restartMinutes": {
+    "en": "Restart time (min)",
+    "id": "Waktu mulai ulang (menit)"
+  },
+  "controller": {
+    "en": "Controller",
+    "id": "Pengendali"
+  },
+  "efficiency": {
+    "en": "Efficiency",
+    "id": "Efisiensi"
+  },
+  "busV": {
+    "en": "Bus voltage (V)",
+    "id": "Tegangan bus (V)"
+  },
+  "battery": {
+    "en": "Battery",
+    "id": "Baterai"
+  },
+  "capacityWh": {
+    "en": "Capacity (Wh)",
+    "id": "Kapasitas (Wh)"
+  },
+  "initialPercent": {
+    "en": "Initial charge (%)",
+    "id": "Muatan awal (%)"
+  },
+  "cutoffPercent": {
+    "en": "Cutoff (%)",
+    "id": "Batas putus (%)"
+  },
+  "maxBusW": {
+    "en": "Maximum bus power (W)",
+    "id": "Daya bus maksimum (W)"
+  },
+  "inverter": {
+    "en": "Inverter",
+    "id": "Inverter"
+  },
+  "idleW": {
+    "en": "Standby power (W)",
+    "id": "Daya siaga (W)"
+  },
+  "acV": {
+    "en": "AC voltage (V)",
+    "id": "Tegangan AC (V)"
+  },
+  "lamp": {
+    "en": "Lamp",
+    "id": "Lampu"
+  },
+  "demandW": {
+    "en": "Demand (W)",
+    "id": "Kebutuhan (W)"
+  },
+  "pump": {
+    "en": "Pump",
+    "id": "Pompa"
+  },
+  "litersPerMinute": {
+    "en": "Flow (L/min)",
+    "id": "Debit (L/menit)"
+  },
+  "tank": {
+    "en": "Tank",
+    "id": "Tangki"
+  },
+  "targetLiters": {
+    "en": "Target (L)",
+    "id": "Sasaran (L)"
+  },
+  "houseW": {
+    "en": "Home demand (W)",
+    "id": "Beban rumah (W)"
+  },
+  "solarW": {
+    "en": "Solar (W)",
+    "id": "Surya (W)"
+  },
+  "initialBattery_kWh": {
+    "en": "Initial energy (kWh)",
+    "id": "Energi awal (kWh)"
+  },
+  "battery_kWh": {
+    "en": "Battery (kWh)",
+    "id": "Baterai (kWh)"
+  },
+  "battery_kW": {
+    "en": "Battery (kW)",
+    "id": "Baterai (kW)"
+  },
+  "efficiencyEachWay": {
+    "en": "One-way efficiency",
+    "id": "Efisiensi tiap arah"
+  },
+  "evMax_kW": {
+    "en": "EV limit (kW)",
+    "id": "Batas EV (kW)"
+  },
+  "evTarget_kWh": {
+    "en": "EV target (kWh)",
+    "id": "Sasaran EV (kWh)"
+  },
+  "sourcePu": {
+    "en": "Source voltage (pu)",
+    "id": "Tegangan sumber (pu)"
+  },
+  "sourceBus": {
+    "en": "Source bus",
+    "id": "Bus sumber"
+  },
+  "baseKV": {
+    "en": "Base voltage (kV)",
+    "id": "Tegangan dasar (kV)"
+  },
+  "baseMVA": {
+    "en": "Base power (MVA)",
+    "id": "Daya dasar (MVA)"
+  },
+  "buses": {
+    "en": "Buses",
+    "id": "Daftar bus"
+  },
+  "branches": {
+    "en": "Branches",
+    "id": "Cabang"
+  },
+  "label": {
+    "en": "Name",
+    "id": "Nama"
+  },
+  "from": {
+    "en": "From",
+    "id": "Dari"
+  },
+  "to": {
+    "en": "To",
+    "id": "Ke"
+  },
+  "rOhm": {
+    "en": "R (Ω)",
+    "id": "R (Ω)"
+  },
+  "xOhm": {
+    "en": "X (Ω)",
+    "id": "X (Ω)"
+  },
+  "ratingMVA": {
+    "en": "Rating (MVA)",
+    "id": "Kapasitas nominal (MVA)"
+  },
+  "cityProfile_MW": {
+    "en": "City profile (MW)",
+    "id": "Profil kota (MW)"
+  },
+  "cityPowerFactor": {
+    "en": "City power factor",
+    "id": "Faktor daya kota"
+  },
+  "factoryPowerFactor": {
+    "en": "Factory power factor",
+    "id": "Faktor daya pabrik"
+  },
+  "factoryStartHour": {
+    "en": "Factory start (h)",
+    "id": "Mulai pabrik (jam)"
+  },
+  "factoryEndHour": {
+    "en": "Factory end (h)",
+    "id": "Akhir pabrik (jam)"
+  },
+  "phases": {
+    "en": "Stages",
+    "id": "Tahap"
+  },
+  "start": {
+    "en": "Start",
+    "id": "Awal"
+  },
+  "inflowLps": {
+    "en": "Inflow (L/s)",
+    "id": "Debit masuk (L/s)"
+  },
+  "plant": {
+    "en": "Plant",
+    "id": "Pembangkit"
+  },
+  "headM": {
+    "en": "Hydraulic head (m)",
+    "id": "Tinggi jatuh (m)"
+  },
+  "maxFlowLps": {
+    "en": "Maximum flow (L/s)",
+    "id": "Debit maksimum (L/s)"
+  },
+  "targetRiver_Lps": {
+    "en": "River flow target (L/s)",
+    "id": "Sasaran debit sungai (L/s)"
+  },
+  "solar_W": {
+    "en": "Solar (W)",
+    "id": "Surya (W)"
+  },
+  "minimumSoc": {
+    "en": "Minimum SOC",
+    "id": "SOC minimum"
+  },
+  "solar": {
+    "en": "Solar",
+    "id": "Surya"
+  },
+  "ratingW": {
+    "en": "Rated power (W)",
+    "id": "Daya nominal (W)"
+  },
+  "workingV": {
+    "en": "Operating voltage (V)",
+    "id": "Tegangan kerja (V)"
+  },
+  "maxPvV": {
+    "en": "Maximum PV voltage (V)",
+    "id": "Tegangan PV maksimum (V)"
+  },
+  "maxOutputA": {
+    "en": "Maximum output (A)",
+    "id": "Arus keluaran maksimum (A)"
+  },
+  "nominalV": {
+    "en": "Nominal voltage (V)",
+    "id": "Tegangan nominal (V)"
+  },
+  "capacityAh": {
+    "en": "Capacity (Ah)",
+    "id": "Kapasitas (Ah)"
+  },
+  "restartPercent": {
+    "en": "Restart (%)",
+    "id": "Mulai ulang (%)"
+  },
+  "maxChargeW": {
+    "en": "Maximum charge (W)",
+    "id": "Daya pengisian maksimum (W)"
+  },
+  "maxDischargeW": {
+    "en": "Maximum discharge (W)",
+    "id": "Daya pelepasan maksimum (W)"
+  },
+  "chargeEfficiency": {
+    "en": "Charging efficiency",
+    "id": "Efisiensi pengisian"
+  },
+  "dischargeEfficiency": {
+    "en": "Discharging efficiency",
+    "id": "Efisiensi pelepasan"
+  },
+  "fridge": {
+    "en": "Refrigerator",
+    "id": "Kulkas"
+  },
+  "tv": {
+    "en": "TV",
+    "id": "TV"
+  }
+}

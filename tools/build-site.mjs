@@ -4,6 +4,8 @@ import {copyFile, mkdir, readFile, realpath, rm, writeFile} from 'node:fs/promis
 import {basename, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {writeEngineeringSite} from '../engineering/site.mjs';
+import {localePlugin} from './language.mjs';
+import {publishLanguages} from './publish-languages.mjs';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const dist = join(root, 'dist');
@@ -74,29 +76,37 @@ for (const [route, prefix] of [
   await writeFile(join(dist, route, 'index.html'), tutorial);
 }
 
-for (const [route, entry] of [
+const localizedAssets = new Map();
+await Promise.all([
   ['microgrid', 'play/pilot.mjs'],
   ['solar-lab', 'solar-lab/lab.mjs'],
   ['wind-lab', 'wind-lab/lab.mjs'],
   ['micro-hydro-lab', 'micro-hydro-lab/lab.mjs'],
-]) {
-  const result = await build({
-    absWorkingDir: root,
-    entryPoints: [entry],
-    outdir: 'dist/' + route + '/assets',
-    entryNames: '[name]-[hash]',
-    chunkNames: '[name]-[hash]',
-    bundle: true,
-    splitting: true,
-    minify: true,
-    format: 'esm',
-    target: 'es2022',
-    metafile: true,
-  });
-  const bundle = Object.entries(result.metafile.outputs).find(([, info]) => info.entryPoint === entry);
-  if (!bundle) throw new Error('The ' + route + ' bundle is missing.');
+].map(async ([route,entry])=>{
+  let primary;
+  for (const lang of ['id', 'en']) {
+    const result = await build({
+      absWorkingDir: root,
+      plugins: [localePlugin(root,lang)],
+      entryPoints: [entry],
+      outdir: 'dist/' + route + '/assets',
+      entryNames: '[name]-[hash]',
+      chunkNames: '[name]-[hash]',
+      bundle: true,
+      splitting: true,
+      minify: true,
+      format: 'esm',
+      target: 'es2022',
+      metafile: true,
+    });
+    const bundle = Object.entries(result.metafile.outputs).find(([, info]) => info.entryPoint === entry);
+    if (!bundle) throw new Error('The ' + route + ' bundle is missing.');
+    const file = '/' + route + '/assets/' + basename(bundle[0]);
+    if (lang === 'id') primary = file;
+    else localizedAssets.set(primary, file);
+  }
   let page = await readFile(join(root, route, 'index.html'), 'utf8');
-  page = page.replace('./' + basename(entry), './assets/' + basename(bundle[0]));
+  page = page.replace('./' + basename(entry), './assets/' + basename(primary));
   if (route !== 'microgrid') {
     const labStyle = await readFile(join(root, route, 'lab.css'));
     const labStyleName = 'lab-' + createHash('sha256').update(labStyle).digest('hex').slice(0, 12) + '.css';
@@ -104,6 +114,7 @@ for (const [route, entry] of [
     page = page.replace('./lab.css', './' + labStyleName);
   }
   await writeFile(join(dist, route, 'index.html'), page);
-}
-await writeEngineeringSite(root, dist, commit);
+}));
+await writeEngineeringSite(root, dist, commit, localizedAssets);
+await publishLanguages(root, dist, localizedAssets);
 await writeFile(join(dist, 'release.json'), JSON.stringify({commit, engine}) + '\n');
