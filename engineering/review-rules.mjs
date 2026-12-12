@@ -1,7 +1,7 @@
 import {assetId, hoursPerStep, intervalCount, shortLabel, stepMinutes} from './project-model.mjs';
 import {checksum} from './study.mjs';
 
-export const evaluatorVersion = 'arunika-review/1.0.0';
+export const evaluatorVersion = 'arunika-review/2.0.0';
 export const decisions = {pass: 'Memenuhi', fail: 'Melanggar', unknown: 'Belum dapat dinilai'};
 export const metrics = {
   minVoltage: {label: 'Tegangan minimum', unit: 'p.u.', scope: ['network', 'bus'], operator: '≥', observation: 'voltage_ll_rms'},
@@ -84,7 +84,8 @@ function resultFor(rule, samples, expected, sum = false) {
   const value = selected ? sum ? total : selected.value : null;
   const margin = value === null ? null : maximum ? rule.limit - value : value - rule.limit;
   const status = margin < 0 ? 'fail' : expected > 0 && samples.length === expected ? 'pass' : 'unknown';
-  return {status, value, limit: rule.limit, margin, covered: samples.length, expected,
+  const partial = sum && samples.length < expected;
+  return {status, value: partial ? null : value, subtotal: partial ? value : null, limit: rule.limit, margin, covered: samples.length, expected,
     asset: selected?.asset ?? null, timestamp: selected?.timestamp ?? null,
     reason: samples.length < expected ? 'Cakupan interval atau pengukuran belum lengkap.' :
       !expected ? 'Aset belum punya sampel yang berlaku.' : ''};
@@ -167,9 +168,13 @@ export function relatedIntervals(result, context) {
   const criticalEns = loadTotals.reduce((value, item) => value + (item.critical ? item.ens : 0), 0);
   const before = result.rows.find(row => !row.asset && row.minute === (start - 1) * stepMinutes);
   const after = result.rows.find(row => !row.asset && row.minute === end * stepMinutes);
+  const complete = network.length === end - start;
+  const ens = network.reduce((sum, row) => sum + row.ENS_MWh, 0);
   return {from: timeAt(revision.basis, start), to: timeAt(revision.basis, end), minutes: (end - start) * stepMinutes,
-    requested: network.reduce((sum, row) => sum + row.request_MW * hoursPerStep, 0),
-    served: network.reduce((sum, row) => sum + row.served_MW * hoursPerStep, 0),
-    ens: network.reduce((sum, row) => sum + row.ENS_MWh, 0), criticalEns, loadTotals, isolated, covered: network.length,
+    requested: complete ? network.reduce((sum, row) => sum + row.request_MW * hoursPerStep, 0) : null,
+    served: complete ? network.reduce((sum, row) => sum + row.served_MW * hoursPerStep, 0) : null,
+    ens: complete ? ens : null, criticalEns: complete ? criticalEns : null,
+    subtotal: !complete && network.length ? {ens, criticalEns, loadTotals} : null,
+    loadTotals: complete ? loadTotals : [], isolated, covered: network.length,
     expected: end - start, before: before ?? null, after: after ?? null};
 }

@@ -1,16 +1,18 @@
 import {assetId, normalizeBasis, normalizeModel, shortLabel} from './project-model.mjs';
 import {decisions, evaluatorVersion, metrics, normalizePlan} from './review-rules.mjs';
 import {normalizeDataset, observationMetrics} from './review-observations.mjs';
-import {caseComparison, prepareReview, reviewSchema, reviewSides} from './review-run.mjs';
+import {acceptance, checkVersions} from './acceptance.mjs';
+import {summaryDecision} from './review-rules.mjs';
+import {legacyReview, summarizeCases, caseComparison, prepareReview, reviewSchema, reviewSides} from './review-run.mjs';
 import {canonicalJson, checksum, csvValue} from './study.mjs';
 
-export const reviewProjectSchema = 'smartgridtwin-project/2';
+export const reviewProjectSchema = 'smartgridtwin-project/3';
 const same = (a, b) => canonicalJson(a) === canonicalJson(b);
 const verdict = value => Object.hasOwn(decisions, value);
 const finiteOrNull = value => value === null || Number.isFinite(value);
 
 export async function verifyReview(record) {
-  if (record?.schema !== reviewSchema || !record.input || !Array.isArray(record.input.datasets) || !Array.isArray(record.cases) ||
+  if (![reviewSchema, legacyReview].includes(record?.schema) || !record.input || !Array.isArray(record.input.datasets) || !Array.isArray(record.cases) ||
       !record.summary || !Number.isFinite(Date.parse(record.createdAt))) throw new RangeError('Skema atau struktur paket review tidak sah.');
   const {sha256, ...content} = record;
   if (sha256 !== await checksum(content) || record.inputSha256 !== await checksum(record.input)) {
@@ -43,10 +45,12 @@ export async function verifyReview(record) {
     const revision = Object.values(revisions).find(item => item.id === dataset.revisionId);
     if (!revision || !same(dataset, await normalizeDataset(dataset, revision))) throw new RangeError('Identitas dataset paket tidak cocok.');
   }
-  const prepared = prepareReview({revisions: Object.values(revisions), reviewPlans: Object.values(plans), reviewDatasets: datasets}, request);
+  const current = record.schema === reviewSchema;
+  const baselines = current && record.input.baseline ? await checkVersions([record.input.baseline]) : [];
+  const prepared = prepareReview({baselines, revisions: Object.values(revisions), reviewPlans: Object.values(plans), reviewDatasets: datasets}, request);
   if (!same(prepared.request, request) || prepared.cases.length !== record.cases.length) throw new RangeError('Cakupan kasus paket tidak cocok.');
   for (const [index, item] of record.cases.entries()) {
-    const {comparison, results, ...scope} = item;
+    const {comparison, numeric, results, ...scope} = item;
     if (!same(scope, prepared.cases[index]) || !comparison || !results ||
         !['comparable', 'excluded', 'different-basis', 'different-plan', 'different-scope', 'different-evidence'].includes(comparison.status) ||
         (record.evaluatorVersion === evaluatorVersion && !same(comparison, caseComparison(prepared, prepared.cases[index])))) {
@@ -64,6 +68,23 @@ export async function verifyReview(record) {
           !result.coverage || !result.metrics || !Array.isArray(result.service?.isolated)) {
         throw new RangeError('Isi hasil kasus tidak sah.');
       }
+      if (current) {
+        const {mandatory, service, coverage} = result;
+        const incomplete = coverage.completed < coverage.expected;
+        if (!Array.isArray(mandatory) || result.projectStatus !== summaryDecision(mandatory) ||
+            result.status !== summaryDecision([...result.assessments, ...(incomplete ? [{status:'unknown'}] : [])]) ||
+            (service.covered < service.expected ? service.ens !== null || service.criticalEns !== null :
+              !Number.isFinite(service.ens) || !Number.isFinite(service.criticalEns))) throw new RangeError('Keputusan atau cakupan paket tidak konsisten.');
+        for (const assessment of [...mandatory, ...result.assessments]) {
+          const parts = [assessment.simulation, assessment.measured, assessment.agreement].filter(Boolean);
+          for (const part of parts) {
+            const expected = part.margin < 0 ? 'fail' : part.covered === part.expected && part.expected > 0 ? 'pass' : 'unknown';
+            if (part.status !== expected) throw new RangeError('Margin tidak cocok dengan keputusan.');
+          }
+          if (assessment.difference || assessment.pending) parts.push({status: 'unknown'});
+          if (assessment.status !== summaryDecision(parts)) throw new RangeError('Keputusan aturan tidak konsisten.');
+        }
+      }
       const selected = plans[side].rules.filter(rule => rule.family === (item.asset ? 'outage' : 'normal'));
       if (!same(result.assessments.map(row => row.ruleId), selected.map(rule => rule.id)) ||
           result.assessments.some(entry => !verdict(entry.status) || !Array.isArray(entry.evidenceRows) ||
@@ -80,6 +101,8 @@ export async function verifyReview(record) {
     }
   }
   for (const side of reviewSides) {
+    if (current && (!same(record.summary[side], summarizeCases(record.cases, side)) ||
+        !same(record.acceptance?.[side], acceptance(record.input.baseline, record.cases, side)))) throw new RangeError('Ringkasan berbeda dari hasil kasus.');
     if (!record.summary[side] || !verdict(record.summary[side].status)) throw new RangeError('Ringkasan paket tidak sah.');
   }
   return record;
@@ -109,7 +132,7 @@ export async function validateReviewCollections(raw, project) {
     if (reviews.some(item => item.id === review.id)) throw new RangeError('ID paket review ganda.');
     reviews.push(review);
   }
-  return {reviewPlans: plans, reviewDatasets: datasets, reviews};
+  return {baselines: await checkVersions(raw.baselines ?? []), reviewPlans: plans, reviewDatasets: datasets, reviews};
 }
 
 export async function projectFromReview(raw) {
@@ -119,29 +142,34 @@ export async function projectFromReview(raw) {
   return {schema: reviewProjectSchema, id: crypto.randomUUID(), name: project.name, origin: project.origin,
     copiedFrom: project.id, generation: 0, activeId: input.revisions.alternative.id,
     revisions: unique(Object.values(input.revisions)).map(item => ({...item, parentId: null})), runs: [],
-    reviewPlans: unique(Object.values(input.plans)), reviewDatasets: input.datasets, reviews: [record]};
+    baselines: input.baseline ? [input.baseline] : [], reviewPlans: unique(Object.values(input.plans)), reviewDatasets: input.datasets, reviews: [record]};
 }
 
 export function reviewCsv(record) {
   const rows = [['package_id', 'solver', 'evaluator', 'side', 'case_id', 'comparison', 'revision_id', 'plan_sha256',
-    'rule_id', 'metric', 'unit', 'evidence', 'decision', 'value', 'limit', 'margin', 'asset', 'timestamp', 'covered', 'expected', 'reason']];
+    'rule_id', 'metric', 'unit', 'evidence', 'decision', 'value', 'limit', 'margin', 'asset', 'timestamp', 'covered', 'expected', 'reason',
+    'layer','study','case_acceptance','project_acceptance','baseline_sha256','ens_MWh','critical_MWh','subtotal_MWh','comparable','missing']];
   for (const item of record.cases) {
     for (const side of reviewSides) {
       const plan = record.input.plans[side];
       const base = [record.id, record.solverVersion, record.evaluatorVersion, side, item.id, item.comparison.status,
         record.input.revisions[side].id, plan.sha256];
       const result = item.results[side];
-      if (!result || !result.assessments.length) {
+      const tail = layer => [layer, result?.status, result?.projectStatus, record.acceptance?.[side]?.status, record.input.baseline?.sha256,
+        result?.service.ens, result?.service.criticalEns, result?.service.subtotal?.ens, item.numeric, record.acceptance?.[side]?.missing.join(' ')];
+      if (!result || (!result.assessments.length && !result.mandatory?.length)) {
         rows.push([...base, '', '', '', '', result?.status ?? 'unknown', '', '', '', item.asset, '', '', '',
-          item.reason ?? (!item[side] ? 'Kasus tidak ada pada revisi ini.' : 'Belum ada penilaian kasus.')]);
+          item.reason ?? (!item[side] ? 'Kasus tidak ada pada revisi ini.' : 'Belum ada penilaian kasus.'), ...tail('study')]);
         continue;
       }
-      for (const entry of result.assessments) {
-        const rule = plan.rules.find(rule => rule.id === entry.ruleId);
+      for (const entry of [...result.assessments, ...(result.mandatory ?? [])]) {
+        const mandatory = result.mandatory?.includes(entry);
+        const rule = (mandatory ? record.input.baseline : plan).rules.find(rule => rule.id === entry.ruleId);
         for (const evidence of ['simulation', 'measured', 'agreement']) {
           const check = entry[evidence];
           if (check) rows.push([...base, rule.id, rule.metric, metrics[rule.metric].unit, evidence, check.status, check.value,
-            check.limit, check.margin, check.asset ?? rule.asset, check.timestamp, check.covered, check.expected, check.reason]);
+            check.limit, check.margin, check.asset ?? rule.asset, check.timestamp, check.covered, check.expected, [check.reason,entry.difference,entry.pending ? 'Belum ditinjau' : ''].filter(Boolean).join(' · '),
+            ...tail(mandatory ? 'mandatory' : 'study')]);
         }
       }
     }

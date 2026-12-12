@@ -3,7 +3,10 @@ import {assessRules, evaluatorVersion, intervalWindow, relatedIntervals, summary
 import {caseScenario, pairObservations, summarizeObservations} from './review-observations.mjs';
 import {checksum} from './study.mjs';
 
-export const reviewSchema = 'smartgridtwin-arunika-review/1';
+import {acceptance, mandatoryChecks} from './acceptance.mjs';
+
+export const reviewSchema = 'smartgridtwin-arunika-review/2';
+export const legacyReview = 'smartgridtwin-arunika-review/1';
 export const reviewSides = ['reference', 'alternative'];
 
 export function reviewScope(reference, alternative, request) {
@@ -56,7 +59,7 @@ export function prepareReview(project, raw) {
     screen: raw.screen, start: raw.screen ? raw.start : null, end: raw.screen ? raw.end : null,
     exclusions: cases.filter(item => item.reason).map(item => ({asset: item.asset, reason: item.reason})),
     datasetIds: datasets.map(item => item.id)};
-  return {revisions, plans, cases, datasets, request};
+  return {revisions, plans, cases, datasets, request, baseline: project.baselines?.at(-1) ?? null};
 }
 
 function selection(item, plan) {
@@ -77,14 +80,18 @@ export function caseComparison(prepared, item) {
   if (!item.reference || !item.alternative || item.reference !== item.alternative) {
     return {status: 'different-scope', reason: 'Aset atau jenis kasus tidak punya pasangan setara.'};
   }
-  if (selection(item, plans.reference).some(rule => rule.evidence !== 'simulation') &&
+  if (item.asset) {
+    const [a,b] = reviewSides.map(side => revisions[side].model.branches.find(branch => branch.id === item.asset));
+    if (a.from !== b.from || a.to !== b.to) return {status: 'different-scope', reason: 'Titik sambung aset berbeda.'};
+  }
+  if ([...selection(item, plans.reference), ...selection(item, prepared.baseline ?? {rules: []})].some(rule => rule.evidence !== 'simulation') &&
       datasetFor(prepared, item, 'reference')?.observationSha256 !== datasetFor(prepared, item, 'alternative')?.observationSha256) {
     return {status: 'different-evidence', reason: 'Cakupan atau sumber bukti pengukuran berbeda.'};
   }
   return {status: 'comparable', reason: ''};
 }
 
-function caseResult(result, context, plan, dataset) {
+function caseResult(result, context, plan, dataset, baseline) {
   const {scenario, revision} = context;
   const pairs = pairObservations(dataset, result, revision.model);
   const assessments = assessRules(plan.rules, context, result.rows, pairs);
@@ -95,13 +102,14 @@ function caseResult(result, context, plan, dataset) {
   const metrics = Object.fromEntries(Object.entries(result.metrics).map(([key, value]) => [key,
     {...value, timestamp: Number.isFinite(value.minute) ? timeAt(revision.basis, value.minute / stepMinutes) : null}]));
   const status = summaryDecision([...assessments, ...(result.coverage.completed < result.coverage.expected ? [{status: 'unknown'}] : [])]);
-  return {scenario, coverage: result.coverage, status, reason: result.message ?? '', metrics, service: relatedIntervals(result, context),
+  const mandatory = mandatoryChecks(baseline, plan, context, result, pairs);
+  return {scenario, mandatory, projectStatus: summaryDecision(mandatory), coverage: result.coverage, status, reason: result.message ?? '', metrics, service: relatedIntervals(result, context),
     simulation: summaryDecision([...simChecks, ...(result.coverage.completed < result.coverage.expected ? [{status: 'unknown'}] : [])]),
     measurement: measuredChecks.length ? summaryDecision(measuredChecks) : null, assessments, trace,
     datasetId: dataset?.id ?? null, pairs, observations: summarizeObservations(pairs)};
 }
 
-function summarizeCases(cases, side) {
+export function summarizeCases(cases, side) {
   const contingencies = cases.filter(item => item.asset && item[side]);
   const included = contingencies.filter(item => !item.reason);
   const executed = included.filter(item => item.results[side]);
@@ -128,17 +136,24 @@ export async function runReview(project, request, {build, replayOf = null, onPro
     const dataset = datasetFor(prepared, item, side);
     const shared = side === 'alternative' && prepared.revisions.reference.id === revision.id &&
       prepared.plans.reference.id === plan.id && item.results.reference;
-    item.results[side] = shared || caseResult(solveDay(revision.model, revision.basis, scenario), {scenario, revision}, plan, dataset);
+    item.results[side] = shared || caseResult(solveDay(revision.model, revision.basis, scenario), {scenario, revision}, plan, dataset, prepared.baseline);
     completed += 1;
     onProgress({completed, total: steps.length, caseId: item.id});
   }
   const cancelled = completed < steps.length;
   const differences = cases.filter(item => item.comparison.status !== 'comparable' && item.comparison.status !== 'excluded');
-  const input = {request: prepared.request, revisions: prepared.revisions, plans: prepared.plans, datasets: prepared.datasets};
+  for (const item of cases) {
+    item.numeric = item.comparison.status === 'comparable' && reviewSides.every(side => {
+      const r = item.results[side];
+      return r && r.coverage.completed === r.coverage.expected && r.service.ens !== null && r.measurement !== 'unknown';
+    });
+  }
+  const input = {baseline: prepared.baseline, request: prepared.request, revisions: prepared.revisions, plans: prepared.plans, datasets: prepared.datasets};
   const record = {schema: reviewSchema, id: crypto.randomUUID(), createdAt: new Date().toISOString(),
     project: {id: project.id, name: project.name, origin: project.origin}, build: build ?? 'local',
     solverVersion, evaluatorVersion, replayOf, input, inputSha256: await checksum(input), cancelled,
     comparison: differences.length ? 'not-comparable' : cancelled ? 'incomplete' : 'comparable', cases,
+    acceptance: Object.fromEntries(reviewSides.map(side => [side, acceptance(input.baseline, cases, side)])),
     summary: Object.fromEntries(reviewSides.map(side => [side, summarizeCases(cases, side)]))};
   return {...record, sha256: await checksum(record)};
 }

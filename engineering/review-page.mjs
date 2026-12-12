@@ -2,6 +2,18 @@ export const reviewPage = `
   <section class="panel" id="project-review" aria-labelledby="review-heading">
     <h2 id="review-heading">Review dan penerimaan Arunika</h2>
     <p>Gunakan revisi tersimpan. Data pengukuran dan paket bukti tetap di perangkat ini.</p>
+    <details class="panel" id="baseline-panel">
+      <summary>Persyaratan wajib proyek</summary>
+      <p id="baseline-version"></p><ol id="baseline-history"></ol>
+      <p>Versi baru memakai aturan draf saat ini, termasuk ambang dan bukti. Perubahan ini memisahkan keputusan lama dari penerimaan baru.</p>
+      <div class="fields">
+        <label>Alasan revisi<input id="baseline-reason" maxlength="120"></label>
+        <label>Aset wajib, pisahkan dengan koma<input id="baseline-assets" value="T1,F1,F-KOTA,F-PABRIK"></label>
+        <label>Waktu gangguan<select id="baseline-mode"><option value="window">Jendela uji terpilih</option><option value="sweep">Seluruh waktu mulai</option></select></label>
+        <label>ID aturan belum ditinjau, pisahkan dengan koma<input id="baseline-pending"></label>
+      </div>
+      <button type="button" id="baseline-save">Tetapkan versi wajib dari draf</button>
+    </details>
     <p id="review-status" class="feedback" role="status"></p>
     <div class="article-flow">
       <details class="panel project-section" open>
@@ -77,7 +89,7 @@ export const reviewPage = `
         <button type="button" id="review-cancel" hidden>Batalkan pengujian</button>
       </details>
       <section class="panel" id="review-results" aria-labelledby="review-results-title" hidden>
-        <h3 id="review-results-title" tabindex="-1">Hasil paket review</h3><p id="review-result-identity"></p><p id="review-result-summary"></p>
+        <h3 id="review-results-title" tabindex="-1">Hasil paket review</h3><p id="review-result-identity"></p><p id="review-result-summary"></p><p id="project-decision" class="feedback"></p>
         <div class="actions project-actions"><button type="button" id="review-export-json">Ekspor paket review JSON</button>
           <button type="button" id="review-export-csv">Ekspor hasil review CSV</button><button type="button" id="review-replay">Jalankan ulang paket</button></div>
         <div class="table-wrap" role="region" aria-label="Hasil kasus P2" tabindex="0"><table class="review-case-table">
@@ -86,7 +98,7 @@ export const reviewPage = `
         <section aria-labelledby="review-detail-title">
           <h4 id="review-detail-title" tabindex="-1">Detail kasus</h4>
           <div class="fields"><label>Sisi detail<select id="review-detail-side"><option value="alternative">Alternatif</option><option value="reference">Acuan</option></select></label></div>
-          <p id="review-detail-status"></p>
+          <p id="review-detail-status"></p><ul id="mandatory-results"></ul>
           <details><summary>Diagram dan waktu hasil</summary><ul id="review-diagram" class="line-diagram"></ul><ul id="review-trace"></ul></details>
           <div class="table-wrap" role="region" aria-label="Keputusan per kriteria dan sumber" tabindex="0"><table>
             <thead><tr><th scope="col">Kriteria</th><th scope="col">Bukti</th><th scope="col">Keputusan</th><th scope="col">Nilai, batas dan margin</th><th scope="col">Cakupan dan temuan</th></tr></thead>

@@ -3,7 +3,8 @@ import {assetId, hoursPerStep, intervalCount, normalizeBasis, normalizeModel, no
   scenarioBasis, shortLabel, solveDay, solverVersion, stepMinutes, timestamp} from './project-model.mjs';
 import {assessRun, canonicalJson, checksum, columnNames, comparisonOf, csvRecords, csvValue, runIdentity} from './study.mjs';
 import {projectFromReview, reviewProjectSchema, validateReviewCollections} from './review-archive.mjs';
-import {reviewSchema} from './review-run.mjs';
+import {arunikaBaseline} from './acceptance.mjs';
+import {legacyReview, reviewSchema} from './review-run.mjs';
 
 export const projectSchema = 'smartgridtwin-project/1';
 const exportLimit = 20_000_000;
@@ -23,7 +24,7 @@ export async function newRevision(label, draft, parentId = null) {
 
 export async function newProject(name) {
   const initial = await newRevision('Arunika awal', arunikaTemplate());
-  return {schema: projectSchema, id: crypto.randomUUID(), name: shortLabel(name, 'Nama proyek'), origin: 'arunika-20kv-v1', generation: 0,
+  return {schema: reviewProjectSchema, baselines: [await arunikaBaseline(initial)], reviewPlans: [], reviewDatasets: [], reviews: [], id: crypto.randomUUID(), name: shortLabel(name, 'Nama proyek'), origin: 'arunika-20kv-v1', generation: 0,
     activeId: initial.id, revisions: [initial], runs: []};
 }
 
@@ -92,8 +93,8 @@ function dateText(input) {
 export async function importProject(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > exportLimit) throw new RangeError('Berkas proyek melebihi batas 20 MB.');
   const raw = JSON.parse(text);
-  if (raw?.schema === reviewSchema) return projectFromReview(raw);
-  if (![projectSchema, reviewProjectSchema].includes(raw?.schema)) throw new RangeError('Skema berkas proyek belum didukung.');
+  if ([legacyReview, reviewSchema].includes(raw?.schema)) return projectFromReview(raw);
+  if (![projectSchema, 'smartgridtwin-project/2', reviewProjectSchema].includes(raw?.schema)) throw new RangeError('Skema berkas proyek belum didukung.');
   if (!Array.isArray(raw.revisions) || !raw.revisions.length || raw.revisions.length > 100 || !Array.isArray(raw.runs) || raw.runs.length > 100) {
     throw new RangeError('Gunakan proyek dengan 1–100 revisi dan paling banyak 100 bukti.');
   }
@@ -116,7 +117,7 @@ export async function importProject(text) {
     // Recompute compatible results. The historical path only exposes the stored summary with its provenance.
     project.runs.push(summarizeRun(await reopenRun(project, {...entry, id, createdAt: dateText(entry.createdAt)})));
   }
-  if (raw.schema === reviewProjectSchema) Object.assign(project, await validateReviewCollections(raw, project));
+  if (raw.schema !== projectSchema) Object.assign(project, await validateReviewCollections({...raw, reviewPlans: raw.reviewPlans ?? []}, project));
   return project;
 }
 

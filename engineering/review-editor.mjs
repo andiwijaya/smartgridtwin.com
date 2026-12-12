@@ -1,3 +1,4 @@
+import {baselineVersion} from './acceptance.mjs';
 import {drawLineTree, el, saveFile} from './engineering-ui.mjs';
 import {projectMetrics} from './project-model.mjs';
 import {reviewCsv, verifyReview} from './review-archive.mjs';
@@ -224,6 +225,14 @@ export function setupReview({state, persist, task, build}) {
   function refresh() {
     const {project, revision, locked} = state();
     if (priorRevisionId !== revision.id && !planParent && !planDirty) rules = defaultRules(revision.basis.criteria);
+    const baseline = project.baselines?.at(-1);
+    get('baseline-version').textContent = baseline ? baseline.name + ' · ' + baseline.sha256.slice(0,12) + ' · ' + baseline.assets.join(', ') +
+      ' · ' + (baseline.mode === 'sweep' ? 'seluruh waktu' : baseline.start / 4 + '–' + baseline.end / 4 + ' jam dari awal') :
+      'Belum ditetapkan. Tinjau usulan dari basis proyek sebelum menyimpan.';
+    get('baseline-history').replaceChildren(...(project.baselines ?? []).map(b =>
+      el('li', b.sha256.slice(0,10) + ' · ' + b.reason + ' · ' + b.rules.map(r => r.id + ' ' + metrics[r.metric].operator + ' ' + r.limit + ' ' + metrics[r.metric].unit).join(', '))));
+    get('baseline-save').disabled = locked;
+    if (active && active.input.baseline?.sha256 !== baseline?.sha256) get('project-decision').textContent = 'Historis · persyaratan berubah. Jalankan kembali pengujian.';
     const revisionOptions = project.revisions.map(item => [item.id, item.label]);
     options(field(runForm, 'reference'), revisionOptions);
     options(field(runForm, 'alternative'), revisionOptions, priorRevisionId !== revision.id ? revision.id : field(runForm, 'alternative').value);
@@ -270,6 +279,13 @@ export function setupReview({state, persist, task, build}) {
     drawLineTree(get('review-diagram'), [...revision.model.buses, ...revision.model.branches], asset => selectAsset(asset.id));
     for (const id of ['review-finding-rows', 'review-trace', 'review-pair-rows', 'review-observation-summary']) get(id).replaceChildren();
     get('review-pair-context').textContent = 'Belum ada dataset yang diarsipkan pada sisi ini.';
+    get('mandatory-results').replaceChildren(...(result?.mandatory ?? []).map(entry => {
+      const rule = active.input.baseline.rules.find(r => r.id === entry.ruleId);
+      return el('li', [rule.id, decisions[entry.status], entry.difference, entry.pending && 'Belum ditinjau',
+        ...[entry.simulation,entry.measured,entry.agreement].filter(Boolean).map(check =>
+          [check.asset, clock(check.timestamp), display(check.value, metrics[rule.metric].unit), metrics[rule.metric].operator, rule.limit,
+            '· margin', display(check.margin), check.covered + '/' + check.expected, check.reason].join(' '))].filter(Boolean).join(' · '));
+    }));
     if (!result) {
       get('review-detail-status').textContent = item.reason ?? (!item[side] ? 'Kasus tidak ada pada revisi ini.' : 'Kasus belum selesai.');
       get('review-pair-prev').disabled = get('review-pair-next').disabled = true;
@@ -278,6 +294,9 @@ export function setupReview({state, persist, task, build}) {
     const service = result.service;
     const dataset = active.input.datasets.find(item => item.id === result.datasetId);
     get('review-detail-status').textContent = [
+      'Perhitungan ' + (result.coverage.completed === result.coverage.expected ? 'lengkap' : result.coverage.completed ? 'parsial' : 'gagal') +
+      ' · Studi pilihan ' + decisions[result.status] + ' · Persyaratan kasus ' + (decisions[result.projectStatus] ?? 'historis'),
+      service.subtotal ? 'Subtotal parsial ' + display(service.subtotal.ens, 'MWh') : '',
       `Simulasi ${decisions[result.simulation]} · pengukuran ${decisions[result.measurement] ?? 'tidak diwajibkan oleh kriteria'}${dataset ? ` · data ${originLabel(dataset.origin).toLowerCase()}` : ''}`,
       `${clock(service.from)} – ${clock(service.to)} · ${service.covered}/${service.expected} interval`,
       `Diminta ${display(service.requested, 'MWh')} · terlayani ${display(service.served, 'MWh')} · ENS ${display(service.ens, 'MWh')} · ENS kritis ${display(service.criticalEns, 'MWh')}`,
@@ -323,6 +342,11 @@ export function setupReview({state, persist, task, build}) {
         const count = record.summary[side];
         return `${sideLabel[side]} · ${count.executed}/${count.included} gangguan dieksekusi, ${count.excluded} dikecualikan, ${count.pass} memenuhi, ${count.fail} melanggar, ${count.unknown} belum dapat dinilai`;
       })].filter(Boolean).join('. ');
+    get('project-decision').textContent = record.acceptance ? reviewSides.map(side => {
+      const decision = record.acceptance[side];
+      return sideLabel[side] + ' · Penerimaan proyek ' + decisions[decision.status] + ' · Normal ' + decisions[decision.normal] +
+      ' · Gangguan ' + decisions[decision.contingency] + (decision.missing.length ? ' · Belum tercakup ' + decision.missing.join(', ') : '');
+    }).join(' / ') : 'Snapshot P2 · arti cakupan historis. Jalankan ulang dengan persyaratan wajib untuk keputusan baru.';
     const sorted = [...record.cases].sort((a, b) => {
       if (!a.asset || !b.asset) return a.asset ? 1 : b.asset ? -1 : 0;
       const severity = item => item.results.alternative?.service;
@@ -338,8 +362,8 @@ export function setupReview({state, persist, task, build}) {
         renderDetail();
         get('review-detail-title').focus();
       });
-      return row(link, ...reviewSides.map(side => decisions[item.results[side]?.status] ?? (item.reason ? 'Dikecualikan' : 'Belum dapat dinilai')),
-        display(item.results.alternative?.service.ens), item.comparison.reason || 'Setara');
+      return row(link, ...reviewSides.map(side => item.results[side] ? 'Studi ' + decisions[item.results[side].status] + ' · Wajib ' + (decisions[item.results[side].projectStatus] ?? 'historis') : item.reason ? 'Dikecualikan' : 'Belum dapat dinilai'),
+        display(item.results.alternative?.service.ens), item.comparison.reason || (item.numeric ? 'Setara' : 'Input setara · hasil belum dapat dibandingkan'));
     }));
     renderDetail();
     get('review-results-title').focus();
@@ -367,6 +391,20 @@ export function setupReview({state, persist, task, build}) {
       controller = null;
     }
   }
+
+  get('baseline-save').addEventListener('click', () => protectedTask(async () => {
+    const {project,revision} = state();
+    const versions = project.baselines ?? [];
+    const list = id => get(id).value.split(',').map(s => s.trim()).filter(Boolean);
+    const assets = list('baseline-assets');
+    if (assets.some(id => !revision.model.branches.some(b => b.id === id))) throw new Error('Periksa ID aset wajib.');
+    const {start,end} = inputs();
+    const next = await baselineVersion({id: crypto.randomUUID(), parentId: versions.at(-1)?.id ?? null,
+      name: get('review-plan-name').value, reason: get('baseline-reason').value, mode: get('baseline-mode').value,
+      start, end, assets, pending: list('baseline-pending'), rules});
+    await persist({baselines: [...versions,next]});
+    status('Versi wajib tersimpan.');
+  }));
 
   options(field(planForm, 'metric'), rowsOf(metrics).map(([key, metric]) => [key, metric.label]));
   planForm.addEventListener('change', event => {
@@ -473,7 +511,7 @@ export function setupReview({state, persist, task, build}) {
   get('review-export-csv').addEventListener('click', () => saveFile(`${active.id}.csv`, reviewCsv(active), 'text/csv'));
   get('review-replay').addEventListener('click', () => protectedTask(() => {
     const source = active;
-    const snapshot = {...source.project, revisions: Object.values(source.input.revisions),
+    const snapshot = {...source.project, baselines: source.input.baseline ? [source.input.baseline] : [], revisions: Object.values(source.input.revisions),
       reviewPlans: Object.values(source.input.plans), reviewDatasets: source.input.datasets};
     return execute(source.input.request, source.id, snapshot);
   }));
